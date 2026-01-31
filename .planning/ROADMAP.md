@@ -1,0 +1,148 @@
+# Roadmap: Moderator
+
+## Overview
+
+This roadmap delivers an AI-moderated conversation platform in 7 phases. The critical path establishes infrastructure (Phase 1), real-time communication (Phase 2), conversation intelligence (Phase 3), and intervention controls (Phase 4). Phases 5-7 run as parallel tracks adding fact-checking, audio output, and topic research capabilities after the supervisor core is stable. Each phase delivers a complete, verifiable capability.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+- [ ] **Phase 1: Core Infrastructure** - Next.js app with LangGraph orchestrator and three-panel UI shell
+- [ ] **Phase 2: Supervisor & Real-Time** - Real-time message synchronization with supervisor routing
+- [ ] **Phase 3: Conversation Flow** - Moderator introduces and guides conversation with escalation detection
+- [ ] **Phase 4: Intervention System** - Mute/unmute controls with graduated response based on confidence
+- [ ] **Phase 5: Fact-Checking** - Silent claim detection with source-attributed verification
+- [ ] **Phase 6: Audio Output** - ElevenLabs voice synthesis for moderator responses
+- [ ] **Phase 7: Prep Phase & Testing** - Topic submission and research during session setup
+
+## Phase Details
+
+### Phase 1: Core Infrastructure
+**Goal**: Functional Next.js application with LangGraph supervisor skeleton and three-panel UI layout
+**Depends on**: Nothing (first phase)
+**Requirements**: INFRA-01, INFRA-02, INFRA-03, UI-01, UI-03, UI-05
+**Success Criteria** (what must be TRUE):
+  1. User can load the application and see three distinct panels (left, center, right)
+  2. Center panel displays a moderator silhouette that is clearly non-human
+  3. SSE endpoint streams messages from LangGraph to the frontend
+  4. LangGraph orchestrator initializes with supervisor pattern and basic state schema
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: TBD
+- [ ] 01-02: TBD
+
+### Phase 2: Supervisor & Real-Time
+**Goal**: Two users can join slots, exchange text messages in real-time, with moderator aware of conversation
+**Depends on**: Phase 1
+**Requirements**: INFRA-04, FLOW-01, FLOW-04, FLOW-06, FLOW-08
+**Success Criteria** (what must be TRUE):
+  1. User can take one of two available slots (left or right panel)
+  2. Both users can confirm presence via button click to start session
+  3. Text messages sent by one user appear in real-time for the other user
+  4. Conversation history persists throughout the session (messages don't disappear on refresh)
+  5. Supervisor receives all messages and maintains conversation state
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: TBD
+- [ ] 02-02: TBD
+
+### Phase 3: Conversation Flow
+**Goal**: AI moderator actively participates in conversation, introducing itself and guiding discussion
+**Depends on**: Phase 2
+**Requirements**: FLOW-05, FLOW-07, MOD-03
+**Success Criteria** (what must be TRUE):
+  1. When session starts, moderator introduces itself with a spoken/displayed message
+  2. Moderator generates contextual guidance based on conversation content
+  3. System detects heated exchanges (rapid messages, escalating language)
+  4. Flow analysis metrics are available to supervisor for routing decisions
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: TBD
+- [ ] 03-02: TBD
+
+### Phase 4: Intervention System
+**Goal**: Moderator can mute/unmute participants with graduated response levels based on conversation state
+**Depends on**: Phase 3
+**Requirements**: MOD-01, MOD-02, MOD-04, MOD-05, UI-02
+**Success Criteria** (what must be TRUE):
+  1. When moderator mutes a user, their text input is disabled and they cannot send messages
+  2. When moderator unmutes a user, their text input is restored
+  3. UI shows clear visual indicator when a user is muted
+  4. Moderator chooses intervention level based on confidence (passive observation, verbal warning, active intervention, mute)
+  5. Intervention timing is intelligent (moderator decides WHEN to intervene, not just IF)
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: TBD
+- [ ] 04-02: TBD
+
+### Phase 5: Fact-Checking
+**Goal**: Claims in conversation are silently flagged, verified via web search, and surfaced with source attribution
+**Depends on**: Phase 2
+**Requirements**: FACT-01, FACT-02, FACT-03
+**Success Criteria** (what must be TRUE):
+  1. Statements containing factual claims are automatically detected in conversation
+  2. Fact-checks appear at natural conversation pauses, not immediately after claims
+  3. Every fact-check includes source URLs (never presented without attribution)
+  4. Fact-checking runs in background without blocking conversation flow
+**Plans**: TBD
+
+Plans:
+- [ ] 05-01: TBD
+- [ ] 05-02: TBD
+
+### Phase 6: Audio Output
+**Goal**: Moderator speaks responses via ElevenLabs text-to-speech with low latency
+**Depends on**: Phase 2
+**Requirements**: AUDIO-01, AUDIO-02, AUDIO-03
+**Success Criteria** (what must be TRUE):
+  1. Moderator responses are converted to audio and played in browser
+  2. Audio streams as moderator speaks (not delayed until full response complete)
+  3. Audio latency is under 500ms from text generation to playback start
+  4. Audio playback works reliably across browser sessions
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: TBD
+- [ ] 06-02: TBD
+
+### Phase 7: Prep Phase & Testing
+**Goal**: Users can submit topics before session, research runs during prep, and test button enables development
+**Depends on**: Phase 2
+**Requirements**: FLOW-02, FLOW-03, UI-04
+**Success Criteria** (what must be TRUE):
+  1. User can enter bullet-point topics before confirming presence
+  2. Research agents gather web information on submitted topics during prep phase
+  3. "Simulate political debate" test button generates realistic conversation for development
+  4. Topic context is available to moderator when session begins
+**Plans**: TBD
+
+Plans:
+- [ ] 07-01: TBD
+- [ ] 07-02: TBD
+
+## Progress
+
+**Execution Order:**
+Phases 1-4 are critical path (sequential). Phases 5-7 can run in parallel after Phase 2.
+Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Core Infrastructure | 0/2 | Not started | - |
+| 2. Supervisor & Real-Time | 0/2 | Not started | - |
+| 3. Conversation Flow | 0/2 | Not started | - |
+| 4. Intervention System | 0/2 | Not started | - |
+| 5. Fact-Checking | 0/2 | Not started | - |
+| 6. Audio Output | 0/2 | Not started | - |
+| 7. Prep Phase & Testing | 0/2 | Not started | - |
+
+---
+*Roadmap created: 2026-02-01*
+*Last updated: 2026-02-01*
