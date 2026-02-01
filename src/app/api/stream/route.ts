@@ -5,6 +5,14 @@ import { z } from "zod";
 import { detectHeatedExchange } from "@/lib/langgraph/conversationMetrics";
 import { evaluateConversation, selectInterventionLevel } from "@/lib/langgraph/moderatorAgent";
 import { recordMute, recordUnmute } from "@/lib/langgraph/interventionHistory";
+import { extractClaims } from "@/lib/langgraph/claimExtractor";
+import { verifyClaim } from "@/lib/langgraph/factCheckVerifier";
+import {
+  updateLastMessageTime,
+  addPendingFactCheck,
+  releasePendingFactChecks,
+} from "@/lib/langgraph/factCheckQueue";
+import { FactCheckEvent } from "@/lib/langgraph/factCheckTypes";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -59,6 +67,57 @@ function sendModeratorMessage(
     content,
   };
   controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+}
+
+/**
+ * Send a fact-check event to the stream
+ */
+function sendFactCheckEvent(
+  controller: ReadableStreamDefaultController,
+  encoder: TextEncoder,
+  factCheck: {
+    claim: string;
+    verdict: string;
+    summary: string;
+    sources: Array<{ title: string; url: string }>;
+  }
+) {
+  const event: FactCheckEvent = {
+    type: "fact_check",
+    claim: factCheck.claim,
+    verdict: factCheck.verdict as "supported" | "refuted" | "inconclusive",
+    summary: factCheck.summary,
+    sources: factCheck.sources,
+    timestamp: Date.now(),
+  };
+  controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+}
+
+/**
+ * Process claims in background - extract claims and verify them.
+ * Results are queued for release during conversation pauses.
+ */
+async function processClaimsInBackground(
+  sessionId: string,
+  message: string,
+  timestamp: number
+): Promise<void> {
+  try {
+    const claims = await extractClaims(message, timestamp);
+    for (const claim of claims) {
+      // Skip low confidence claims
+      if (claim.confidence === "low") continue;
+
+      const result = await verifyClaim(claim.text);
+      // Only queue if verification succeeded with sources
+      if (result) {
+        addPendingFactCheck(sessionId, claim.text, result, timestamp);
+      }
+    }
+  } catch (error) {
+    console.error("Background fact-check failed:", error);
+    // Silent failure - don't block conversation
+  }
 }
 
 /**
@@ -130,6 +189,10 @@ export async function POST(request: Request) {
   }
 
   const encoder = new TextEncoder();
+
+  // Update message timing for pause detection
+  updateLastMessageTime(sessionId);
+  const messageTimestamp = Date.now();
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -238,6 +301,24 @@ export async function POST(request: Request) {
             // Update last guidance turn regardless of whether we intervened
             lastGuidanceTurn.set(sessionId, turnCount);
           }
+        }
+
+        // 5. Process claims in background (fire-and-forget)
+        // Current message is processed, results queued for later release
+        void processClaimsInBackground(sessionId, message, messageTimestamp).catch(
+          console.error
+        );
+
+        // 6. Release pending fact-checks if pause detected
+        // Fact-checks from PREVIOUS messages get released if enough time passed
+        const pendingFactChecks = releasePendingFactChecks(sessionId);
+        for (const fc of pendingFactChecks) {
+          sendFactCheckEvent(controller, encoder, {
+            claim: fc.claim,
+            verdict: fc.result.verdict,
+            summary: fc.result.summary,
+            sources: fc.result.sources.map((s) => ({ title: s.title, url: s.url })),
+          });
         }
 
         // Send completion event
