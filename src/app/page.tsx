@@ -7,6 +7,7 @@ import { UserPanel } from "@/components/layout/UserPanel";
 import { ModeratorPanel } from "@/components/layout/ModeratorPanel";
 import { useSession } from "@/hooks/useSession";
 import { useSSE } from "@/hooks/useSSE";
+import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { LiveBadge } from "@/components/ui/LiveBadge";
 import { SessionTimer } from "@/components/ui/SessionTimer";
 
@@ -24,11 +25,23 @@ export default function Home() {
   const { session, isLoading, error, joinSlot, confirmPresence, setTopics } =
     useSession(sessionId);
 
+  // Audio player hook for moderator speech
+  const { initAudio, playAudio, isInitialized: audioEnabled } = useAudioPlayer();
+
+  // Callback for moderator messages to trigger audio
+  const handleModeratorMessage = useCallback(
+    (content: string) => {
+      playAudio(content);
+    },
+    [playAudio]
+  );
+
   // Use SSE hook at page level for moderator messages
   const { messages: sseMessages, loadIntroduction } = useSSE({
     sessionId,
     userId,
     side: mySlot,
+    onModeratorMessage: handleModeratorMessage,
   });
 
   // Extract moderator data from SSE messages
@@ -238,6 +251,8 @@ export default function Home() {
               }
             : undefined
         }
+        onInitAudio={initAudio}
+        audioEnabled={audioEnabled}
       />
       <UserPanel
         side="right"

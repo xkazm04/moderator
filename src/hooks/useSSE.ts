@@ -295,7 +295,7 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
       const errorMessage = err instanceof Error ? err.message : "Failed to load introduction";
       setError(errorMessage);
     }
-  }, [sessionId]);
+  }, [sessionId, onModeratorMessage]);
 
   return { messages, factChecks, isStreaming, error, isMuted, muteReason, sendMessage, loadHistory, loadIntroduction };
 }
