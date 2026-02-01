@@ -6,6 +6,8 @@ import { ThreePanelLayout } from "@/components/layout/ThreePanelLayout";
 import { UserPanel } from "@/components/layout/UserPanel";
 import { ModeratorPanel } from "@/components/layout/ModeratorPanel";
 import { useSession } from "@/hooks/useSession";
+import { LiveBadge } from "@/components/ui/LiveBadge";
+import { SessionTimer } from "@/components/ui/SessionTimer";
 
 export default function Home() {
   const searchParams = useSearchParams();
@@ -15,9 +17,11 @@ export default function Home() {
   const [userId, setUserId] = useState<string | null>(null);
   const [mySlot, setMySlot] = useState<"left" | "right" | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
+  const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
 
   // Use session hook for state management
-  const { session, isLoading, error, joinSlot, confirmPresence, refresh } = useSession(sessionId);
+  const { session, isLoading, error, joinSlot, confirmPresence } =
+    useSession(sessionId);
 
   // Initialize session and user on mount
   useEffect(() => {
@@ -68,29 +72,37 @@ export default function Home() {
   // Check if current user has already joined a slot (on page load/refresh)
   useEffect(() => {
     if (session && userId && !mySlot) {
-      // Check if user is in left slot
-      if (session.slots.left?.occupied) {
-        // We need to check userId - but session doesn't expose userId in public state
-        // For now, we'll rely on localStorage to track which slot user joined
-        const storedSlot = localStorage.getItem(`moderator-slot-${sessionId}`);
-        if (storedSlot === "left" || storedSlot === "right") {
-          setMySlot(storedSlot);
-        }
+      // Check localStorage to track which slot user joined
+      const storedSlot = localStorage.getItem(`moderator-slot-${sessionId}`);
+      if (storedSlot === "left" || storedSlot === "right") {
+        setMySlot(storedSlot);
       }
     }
   }, [session, userId, mySlot, sessionId]);
 
-  // Handle joining a slot
-  const handleJoin = useCallback(async (slot: "left" | "right") => {
-    if (!userId || !sessionId) return;
-
-    const success = await joinSlot(slot, userId);
-    if (success) {
-      setMySlot(slot);
-      // Persist slot choice in localStorage for page refresh
-      localStorage.setItem(`moderator-slot-${sessionId}`, slot);
+  // Track session start time when it becomes active
+  useEffect(() => {
+    if (session?.phase === "active" && !sessionStartTime) {
+      setSessionStartTime(Date.now());
+    } else if (session?.phase !== "active") {
+      setSessionStartTime(null);
     }
-  }, [userId, sessionId, joinSlot]);
+  }, [session?.phase, sessionStartTime]);
+
+  // Handle joining a slot
+  const handleJoin = useCallback(
+    async (slot: "left" | "right") => {
+      if (!userId || !sessionId) return;
+
+      const success = await joinSlot(slot, userId);
+      if (success) {
+        setMySlot(slot);
+        // Persist slot choice in localStorage for page refresh
+        localStorage.setItem(`moderator-slot-${sessionId}`, slot);
+      }
+    },
+    [userId, sessionId, joinSlot]
+  );
 
   // Handle confirming presence
   const handleConfirm = useCallback(async () => {
@@ -101,79 +113,92 @@ export default function Home() {
   // Loading state
   if (isInitializing) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <div className="text-gray-500">Initializing session...</div>
-      </main>
+      <div className="min-h-screen flex items-center justify-center bg-bg-primary">
+        <div className="flex flex-col items-center gap-4 animate-fade-in-up">
+          <div className="w-8 h-8 border-2 border-color-moderator border-t-transparent rounded-full animate-smooth-spin" />
+          <span className="text-text-muted font-tech text-sm tracking-wide animate-soft-pulse">
+            INITIALIZING SESSION
+          </span>
+        </div>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen flex flex-col">
-      {/* Session header */}
-      <div className="bg-gray-50 border-b border-gray-200 px-4 py-2 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <h1 className="text-sm font-medium text-gray-700">Moderator</h1>
-          {sessionId && (
-            <span className="text-xs text-gray-400 font-mono">
-              Session: {sessionId.slice(0, 8)}...
-            </span>
+    <ThreePanelLayout sessionId={sessionId} phase={session?.phase}>
+      {/* Status bar */}
+      <div className="col-span-3 flex items-center justify-between gap-4 -mt-2 mb-2 px-2">
+        {/* Left: Live badge */}
+        <div className="flex-1 flex justify-start">
+          <LiveBadge isLive={session?.phase === "active"} />
+        </div>
+
+        {/* Center: Phase status */}
+        <div className="flex items-center gap-3 animate-fade-in">
+          {session && (
+            <>
+              <span
+                className={`text-xs font-tech tracking-wider px-3 py-1 rounded-full border transition-colors duration-300 ${
+                  session.phase === "active"
+                    ? "bg-green-500/10 text-green-400 border-green-500/30 dark:bg-green-500/20 dark:text-green-300 badge-active"
+                    : session.phase === "confirming"
+                      ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/30 dark:bg-yellow-500/20 dark:text-yellow-300 animate-soft-pulse"
+                      : session.phase === "waiting"
+                        ? "bg-blue-500/10 text-blue-600 border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-300"
+                        : "bg-surface-secondary text-text-muted border-border-primary"
+                }`}
+              >
+                {session.phase.toUpperCase()}
+              </span>
+              {isLoading && (
+                <span className="text-xs text-text-muted animate-shimmer">
+                  syncing...
+                </span>
+              )}
+            </>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          {session && (
-            <span className={`text-xs px-2 py-1 rounded ${
-              session.phase === "active"
-                ? "bg-green-100 text-green-700"
-                : session.phase === "confirming"
-                ? "bg-yellow-100 text-yellow-700"
-                : session.phase === "waiting"
-                ? "bg-blue-100 text-blue-700"
-                : "bg-gray-100 text-gray-700"
-            }`}>
-              {session.phase}
-            </span>
-          )}
-          {isLoading && (
-            <span className="text-xs text-gray-400">syncing...</span>
-          )}
+
+        {/* Right: Session timer */}
+        <div className="flex-1 flex justify-end">
+          <SessionTimer
+            startTime={sessionStartTime}
+            isActive={session?.phase === "active"}
+          />
         </div>
       </div>
 
       {/* Error display */}
       {error && (
-        <div className="bg-red-50 border-b border-red-200 px-4 py-2 text-sm text-red-600">
+        <div className="col-span-3 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-2 text-sm text-red-400 mb-2">
           {error}
         </div>
       )}
 
-      {/* Main content */}
-      <div className="flex-1">
-        <ThreePanelLayout>
-          <UserPanel
-            side="left"
-            label="User A"
-            sessionId={sessionId}
-            sessionPhase={session?.phase ?? null}
-            slotState={session?.slots.left ?? null}
-            currentUserId={userId}
-            isCurrentUserSlot={mySlot === "left"}
-            onJoin={() => handleJoin("left")}
-            onConfirm={handleConfirm}
-          />
-          <ModeratorPanel />
-          <UserPanel
-            side="right"
-            label="User B"
-            sessionId={sessionId}
-            sessionPhase={session?.phase ?? null}
-            slotState={session?.slots.right ?? null}
-            currentUserId={userId}
-            isCurrentUserSlot={mySlot === "right"}
-            onJoin={() => handleJoin("right")}
-            onConfirm={handleConfirm}
-          />
-        </ThreePanelLayout>
-      </div>
-    </main>
+      {/* Panels */}
+      <UserPanel
+        side="left"
+        label="User A"
+        sessionId={sessionId}
+        sessionPhase={session?.phase ?? null}
+        slotState={session?.slots.left ?? null}
+        currentUserId={userId}
+        isCurrentUserSlot={mySlot === "left"}
+        onJoin={() => handleJoin("left")}
+        onConfirm={handleConfirm}
+      />
+      <ModeratorPanel />
+      <UserPanel
+        side="right"
+        label="User B"
+        sessionId={sessionId}
+        sessionPhase={session?.phase ?? null}
+        slotState={session?.slots.right ?? null}
+        currentUserId={userId}
+        isCurrentUserSlot={mySlot === "right"}
+        onJoin={() => handleJoin("right")}
+        onConfirm={handleConfirm}
+      />
+    </ThreePanelLayout>
   );
 }

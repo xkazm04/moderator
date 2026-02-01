@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useSSE, Message } from "@/hooks/useSSE";
+import { useSSE } from "@/hooks/useSSE";
+import { motion, AnimatePresence, buttonMotion } from "@/components/motion";
+import { MessageBubble } from "@/components/ui/MessageBubble";
 
 interface UserPanelProps {
   side: "left" | "right";
@@ -63,21 +65,28 @@ export function UserPanel({
     }
   };
 
-  // Accent colors based on side
-  const accentColor = side === "left" ? "blue" : "green";
-  const accentBg = side === "left" ? "bg-blue-500" : "bg-green-500";
-  const accentBorder = side === "left" ? "border-l-4 border-blue-500" : "border-r-4 border-green-500";
-  const accentButton = side === "left"
-    ? "bg-blue-500 hover:bg-blue-600"
-    : "bg-green-500 hover:bg-green-600";
+  // Theme-aware accent classes based on side
+  const isLeft = side === "left";
+  const accentDot = isLeft ? "bg-color-user-a" : "bg-color-user-b";
+  const accentBorder = isLeft
+    ? "border-l-4 border-color-user-a"
+    : "border-r-4 border-color-user-b";
+  const accentButton = isLeft
+    ? "bg-color-user-a hover:bg-cyan-400 dark:hover:bg-cyan-300"
+    : "bg-color-user-b hover:bg-lime-400 dark:hover:bg-lime-300";
+  const accentRing = isLeft
+    ? "focus:ring-color-user-a"
+    : "focus:ring-color-user-b";
 
   // Render content based on state
   const renderContent = () => {
     // No session yet
     if (!sessionId || !sessionPhase) {
       return (
-        <div className="flex-1 flex items-center justify-center text-gray-400">
-          <span className="text-sm">Loading session...</span>
+        <div className="flex-1 flex items-center justify-center text-text-muted">
+          <span className="text-sm font-tech tracking-wide">
+            LOADING SESSION...
+          </span>
         </div>
       );
     }
@@ -86,13 +95,16 @@ export function UserPanel({
     if (!slotState?.occupied && !isCurrentUserSlot) {
       return (
         <div className="flex-1 flex flex-col items-center justify-center gap-4">
-          <button
+          <motion.button
             onClick={onJoin}
-            className={`px-6 py-3 rounded-lg text-white font-medium ${accentButton} transition-colors`}
+            {...buttonMotion}
+            className={`px-6 py-3 rounded-lg text-white font-medium ${accentButton} shadow-md hover:shadow-lg`}
           >
             Join as {label}
-          </button>
-          <span className="text-sm text-gray-400">Click to claim this slot</span>
+          </motion.button>
+          <span className="text-sm text-text-muted">
+            Click to claim this slot
+          </span>
         </div>
       );
     }
@@ -101,10 +113,14 @@ export function UserPanel({
     if (sessionPhase === "waiting") {
       if (isCurrentUserSlot) {
         return (
-          <div className="flex-1 flex flex-col items-center justify-center gap-2">
-            <div className={`w-4 h-4 rounded-full ${accentBg} animate-pulse`} />
-            <span className="text-sm text-gray-600">You joined as {label}</span>
-            <span className="text-sm text-gray-400">Waiting for other participant...</span>
+          <div className="flex-1 flex flex-col items-center justify-center gap-2 phase-content">
+            <div className={`w-4 h-4 rounded-full ${accentDot} animate-soft-pulse`} />
+            <span className="text-sm text-text-secondary">
+              You joined as {label}
+            </span>
+            <span className="text-sm text-text-muted animate-shimmer">
+              Waiting for other participant...
+            </span>
           </div>
         );
       } else {
@@ -112,11 +128,13 @@ export function UserPanel({
           <div className="flex-1 flex flex-col items-center justify-center gap-4">
             <button
               onClick={onJoin}
-              className={`px-6 py-3 rounded-lg text-white font-medium ${accentButton} transition-colors`}
+              className={`px-6 py-3 rounded-lg text-white font-medium ${accentButton} btn-interactive shadow-md hover:shadow-lg`}
             >
               Join as {label}
             </button>
-            <span className="text-sm text-gray-400">Click to claim this slot</span>
+            <span className="text-sm text-text-muted">
+              Click to claim this slot
+            </span>
           </div>
         );
       }
@@ -128,21 +146,26 @@ export function UserPanel({
         if (!slotState?.confirmed) {
           return (
             <div className="flex-1 flex flex-col items-center justify-center gap-4">
-              <span className="text-sm text-gray-600">Both participants have joined!</span>
-              <button
+              <span className="text-sm text-text-secondary">
+                Both participants have joined!
+              </span>
+              <motion.button
                 onClick={onConfirm}
-                className={`px-6 py-3 rounded-lg text-white font-medium ${accentButton} transition-colors`}
+                {...buttonMotion}
+                className={`px-6 py-3 rounded-lg text-white font-medium ${accentButton} shadow-md hover:shadow-lg`}
               >
                 Ready to Start
-              </button>
+              </motion.button>
             </div>
           );
         } else {
           return (
-            <div className="flex-1 flex flex-col items-center justify-center gap-2">
-              <div className={`w-4 h-4 rounded-full ${accentBg}`} />
-              <span className="text-sm text-gray-600">You are ready</span>
-              <span className="text-sm text-gray-400">Waiting for other to confirm...</span>
+            <div className="flex-1 flex flex-col items-center justify-center gap-2 phase-content">
+              <div className={`w-4 h-4 rounded-full ${accentDot} animate-soft-pulse`} />
+              <span className="text-sm text-text-secondary">You are ready</span>
+              <span className="text-sm text-text-muted animate-shimmer">
+                Waiting for other to confirm...
+              </span>
             </div>
           );
         }
@@ -150,9 +173,11 @@ export function UserPanel({
         // Show other user's status
         return (
           <div className="flex-1 flex flex-col items-center justify-center gap-2">
-            <div className={`w-4 h-4 rounded-full ${slotState?.confirmed ? accentBg : "bg-gray-300"}`} />
-            <span className="text-sm text-gray-600">{label}</span>
-            <span className="text-sm text-gray-400">
+            <div
+              className={`w-4 h-4 rounded-full ${slotState?.confirmed ? accentDot : "bg-surface-tertiary"}`}
+            />
+            <span className="text-sm text-text-secondary">{label}</span>
+            <span className="text-sm text-text-muted">
               {slotState?.confirmed ? "Ready" : "Not ready yet"}
             </span>
           </div>
@@ -166,32 +191,34 @@ export function UserPanel({
         return (
           <div className="flex-1 flex flex-col min-h-0">
             {/* Messages container */}
-            <div className="flex-1 overflow-y-auto flex flex-col gap-2 p-2 min-h-0">
+            <div className="flex-1 overflow-y-auto flex flex-col gap-2 p-2 min-h-0 scrollbar-thin messages-container">
               {messages.length === 0 && (
-                <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
+                <div className="flex-1 flex items-center justify-center text-text-muted text-sm">
                   Start the conversation...
                 </div>
               )}
-              {messages.map((msg) => (
-                <MessageBubble
-                  key={msg.id}
-                  message={msg}
-                  isOwnMessage={msg.side === side}
-                  accentColor={accentColor}
-                />
-              ))}
+              <AnimatePresence mode="popLayout">
+                {messages.map((msg) => (
+                  <MessageBubble
+                    key={msg.id}
+                    message={msg}
+                    isOwnMessage={msg.side === side}
+                    side={side}
+                  />
+                ))}
+              </AnimatePresence>
               <div ref={messagesEndRef} />
             </div>
 
             {/* Error display */}
             {error && (
-              <div className="px-2 py-1 text-sm text-red-600 bg-red-50 rounded">
+              <div className="px-2 py-1 text-sm text-red-400 bg-red-500/10 rounded border border-red-500/20">
                 {error}
               </div>
             )}
 
             {/* Input area */}
-            <div className="flex gap-2 p-2 border-t border-gray-100">
+            <div className="flex gap-2 p-2 border-t border-border-primary">
               <input
                 type="text"
                 value={inputValue}
@@ -199,15 +226,29 @@ export function UserPanel({
                 onKeyDown={handleKeyDown}
                 placeholder="Type a message..."
                 disabled={isStreaming}
-                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50 disabled:opacity-50"
+                className={`flex-1 px-3 py-2 bg-surface-secondary border border-border-primary rounded-lg
+                          text-text-primary placeholder:text-text-muted
+                          focus:outline-none focus:ring-2 ${accentRing} focus:border-transparent
+                          disabled:opacity-50 transition-colors duration-200`}
               />
-              <button
+              <motion.button
                 onClick={handleSend}
                 disabled={isStreaming || !inputValue.trim()}
-                className={`px-4 py-2 rounded-lg text-white font-medium ${accentButton} transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
+                whileHover={!isStreaming && inputValue.trim() ? { scale: 1.02 } : {}}
+                whileTap={!isStreaming && inputValue.trim() ? { scale: 0.98 } : {}}
+                className={`px-4 py-2 rounded-lg text-white font-medium ${accentButton}
+                          disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
               >
-                {isStreaming ? "..." : "Send"}
-              </button>
+                {isStreaming ? (
+                  <span className="flex items-center gap-1">
+                    <span className="w-1 h-1 rounded-full bg-current animate-dot-bounce-1" />
+                    <span className="w-1 h-1 rounded-full bg-current animate-dot-bounce-2" />
+                    <span className="w-1 h-1 rounded-full bg-current animate-dot-bounce-3" />
+                  </span>
+                ) : (
+                  "Send"
+                )}
+              </motion.button>
             </div>
           </div>
         );
@@ -215,9 +256,11 @@ export function UserPanel({
         // Read-only view for other user's panel
         return (
           <div className="flex-1 flex flex-col items-center justify-center gap-2">
-            <div className={`w-4 h-4 rounded-full ${accentBg}`} />
-            <span className="text-sm text-gray-600">{label}</span>
-            <span className="text-sm text-gray-400">Conversation in progress</span>
+            <div className={`w-4 h-4 rounded-full ${accentDot}`} />
+            <span className="text-sm text-text-secondary">{label}</span>
+            <span className="text-sm text-text-muted">
+              Conversation in progress
+            </span>
           </div>
         );
       }
@@ -226,73 +269,44 @@ export function UserPanel({
     // Ended phase
     if (sessionPhase === "ended") {
       return (
-        <div className="flex-1 flex items-center justify-center text-gray-400">
-          <span className="text-sm">Session ended</span>
+        <div className="flex-1 flex items-center justify-center text-text-muted">
+          <span className="text-sm font-tech">SESSION ENDED</span>
         </div>
       );
     }
 
     // Default fallback
     return (
-      <div className="flex-1 flex items-center justify-center text-gray-400">
+      <div className="flex-1 flex items-center justify-center text-text-muted">
         <span className="text-sm">Waiting to join...</span>
       </div>
     );
   };
 
+  // Panel personality classes
+  const panelNeon = isLeft ? "panel-neon-user-a" : "panel-neon-user-b";
+  const headerGlow = isLeft ? "panel-header-user-a" : "panel-header-user-b";
+  const presenceIndicator = isLeft
+    ? "presence-indicator-user-a"
+    : "presence-indicator-user-b";
+
   return (
     <div
-      className={`flex flex-col bg-white rounded-lg shadow-md p-4 min-w-[300px] h-full ${accentBorder}`}
+      className={`flex flex-col bg-surface-primary rounded-lg shadow-soft p-4 min-w-[300px] h-[calc(100vh-140px)] ${accentBorder} panel-neon ${panelNeon} panel-holographic transition-all duration-300`}
     >
       {/* Header */}
-      <div className="flex items-center gap-2 mb-4 pb-2 border-b">
-        <div className={`w-3 h-3 rounded-full ${accentBg}`} />
-        <span className="font-medium text-gray-700">{label}</span>
+      <div className={`flex items-center gap-2 mb-4 pb-2 panel-header-glow ${headerGlow}`}>
+        <div className={`w-3 h-3 rounded-full ${accentDot} presence-indicator ${presenceIndicator}`} />
+        <span className="font-medium text-text-primary">{label}</span>
         {isCurrentUserSlot && (
-          <span className="text-xs text-gray-400 ml-auto">(You)</span>
+          <span className="text-xs text-text-muted ml-auto font-tech">
+            (YOU)
+          </span>
         )}
       </div>
 
       {/* Content */}
       {renderContent()}
-    </div>
-  );
-}
-
-// Message bubble component
-function MessageBubble({
-  message,
-  isOwnMessage,
-  accentColor,
-}: {
-  message: Message;
-  isOwnMessage: boolean;
-  accentColor: "blue" | "green";
-}) {
-  if (message.type === "ai") {
-    // AI/Moderator message - centered with purple styling
-    return (
-      <div className="flex justify-center">
-        <div className="max-w-[85%] px-3 py-2 rounded-lg bg-purple-100 text-purple-900 text-sm">
-          <div className="text-xs text-purple-600 mb-1 font-medium">Moderator</div>
-          <div className="whitespace-pre-wrap">{message.content}</div>
-        </div>
-      </div>
-    );
-  }
-
-  // Human message
-  const bgColor = isOwnMessage
-    ? accentColor === "blue"
-      ? "bg-blue-500 text-white"
-      : "bg-green-500 text-white"
-    : "bg-gray-100 text-gray-900";
-
-  return (
-    <div className={`flex ${isOwnMessage ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[75%] px-3 py-2 rounded-lg ${bgColor} text-sm`}>
-        <div className="whitespace-pre-wrap">{message.content}</div>
-      </div>
     </div>
   );
 }

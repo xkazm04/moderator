@@ -1,26 +1,1250 @@
 @import "tailwindcss";
 
+/* =============================================================================
+   MODERATOR APP - Design System
+   Futuristic/Tech Aesthetic with Dark Mode Support
+   ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. COLOR SYSTEM - Light Mode (Default)
+   ----------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Base Colors */
+  --color-bg-primary: #f8fafc;
+  --color-bg-secondary: #ffffff;
+  --color-bg-tertiary: #f1f5f9;
+  --color-bg-elevated: #ffffff;
+
+  /* Foreground Colors */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-tertiary: #94a3b8;
+  --color-text-muted: #cbd5e1;
+
+  /* User A - Blue/Cyan Theme */
+  --color-user-a: #0ea5e9;
+  --color-user-a-light: #e0f2fe;
+  --color-user-a-dark: #0284c7;
+  --color-user-a-glow: rgba(14, 165, 233, 0.4);
+
+  /* User B - Green/Lime Theme */
+  --color-user-b: #22c55e;
+  --color-user-b-light: #dcfce7;
+  --color-user-b-dark: #16a34a;
+  --color-user-b-glow: rgba(34, 197, 94, 0.4);
+
+  /* Moderator - Purple/Magenta Theme */
+  --color-moderator: #a855f7;
+  --color-moderator-light: #f3e8ff;
+  --color-moderator-dark: #9333ea;
+  --color-moderator-glow: rgba(168, 85, 247, 0.4);
+  --color-moderator-gradient-from: #8b5cf6;
+  --color-moderator-gradient-to: #d946ef;
+
+  /* Semantic Colors */
+  --color-success: #22c55e;
+  --color-success-light: #dcfce7;
+  --color-warning: #f59e0b;
+  --color-warning-light: #fef3c7;
+  --color-error: #ef4444;
+  --color-error-light: #fee2e2;
+  --color-info: #3b82f6;
+  --color-info-light: #dbeafe;
+
+  /* Border Colors */
+  --color-border-primary: #e2e8f0;
+  --color-border-secondary: #cbd5e1;
+  --color-border-focus: var(--color-user-a);
+
+  /* Shadow System - Light Mode */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+  /* Glow Effects - Light Mode (subtle) */
+  --glow-user-a: 0 0 20px var(--color-user-a-glow);
+  --glow-user-b: 0 0 20px var(--color-user-b-glow);
+  --glow-moderator: 0 0 20px var(--color-moderator-glow);
+
+  /* Overlay */
+  --color-overlay: rgba(0, 0, 0, 0.5);
+
+  /* Live Indicator */
+  --color-live: #ef4444;
+  --color-live-glow: rgba(239, 68, 68, 0.5);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* -----------------------------------------------------------------------------
+   2. COLOR SYSTEM - Dark Mode
+   Futuristic Cyberpunk Aesthetic
+   ----------------------------------------------------------------------------- */
+.dark {
+  /* Base Colors - Deep Space */
+  --color-bg-primary: #0a0a0f;
+  --color-bg-secondary: #12121a;
+  --color-bg-tertiary: #1a1a25;
+  --color-bg-elevated: #1e1e2a;
+
+  /* Foreground Colors */
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-text-tertiary: #64748b;
+  --color-text-muted: #475569;
+
+  /* User A - Cyan Neon */
+  --color-user-a: #22d3ee;
+  --color-user-a-light: rgba(34, 211, 238, 0.15);
+  --color-user-a-dark: #06b6d4;
+  --color-user-a-glow: rgba(34, 211, 238, 0.5);
+
+  /* User B - Lime Neon */
+  --color-user-b: #84cc16;
+  --color-user-b-light: rgba(132, 204, 22, 0.15);
+  --color-user-b-dark: #65a30d;
+  --color-user-b-glow: rgba(132, 204, 22, 0.5);
+
+  /* Moderator - Magenta/Purple Neon */
+  --color-moderator: #e879f9;
+  --color-moderator-light: rgba(232, 121, 249, 0.15);
+  --color-moderator-dark: #d946ef;
+  --color-moderator-glow: rgba(232, 121, 249, 0.6);
+  --color-moderator-gradient-from: #c084fc;
+  --color-moderator-gradient-to: #f472b6;
+
+  /* Semantic Colors - Neon variants */
+  --color-success: #4ade80;
+  --color-success-light: rgba(74, 222, 128, 0.15);
+  --color-warning: #fbbf24;
+  --color-warning-light: rgba(251, 191, 36, 0.15);
+  --color-error: #f87171;
+  --color-error-light: rgba(248, 113, 113, 0.15);
+  --color-info: #60a5fa;
+  --color-info-light: rgba(96, 165, 250, 0.15);
+
+  /* Border Colors */
+  --color-border-primary: #2a2a3a;
+  --color-border-secondary: #3a3a4a;
+  --color-border-focus: var(--color-user-a);
+
+  /* Shadow System - Dark Mode (Subtle + Glow ready) */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+
+  /* Glow Effects - Dark Mode (prominent) */
+  --glow-user-a: 0 0 30px var(--color-user-a-glow), 0 0 60px rgba(34, 211, 238, 0.2);
+  --glow-user-b: 0 0 30px var(--color-user-b-glow), 0 0 60px rgba(132, 204, 22, 0.2);
+  --glow-moderator: 0 0 30px var(--color-moderator-glow), 0 0 60px rgba(232, 121, 249, 0.3);
+
+  /* Overlay */
+  --color-overlay: rgba(0, 0, 0, 0.7);
+
+  /* Live Indicator - Brighter in dark */
+  --color-live: #f87171;
+  --color-live-glow: rgba(248, 113, 113, 0.6);
 }
 
+/* Auto dark mode via system preference */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not(.light) {
+    /* Base Colors - Deep Space */
+    --color-bg-primary: #0a0a0f;
+    --color-bg-secondary: #12121a;
+    --color-bg-tertiary: #1a1a25;
+    --color-bg-elevated: #1e1e2a;
+
+    /* Foreground Colors */
+    --color-text-primary: #f1f5f9;
+    --color-text-secondary: #94a3b8;
+    --color-text-tertiary: #64748b;
+    --color-text-muted: #475569;
+
+    /* User A - Cyan Neon */
+    --color-user-a: #22d3ee;
+    --color-user-a-light: rgba(34, 211, 238, 0.15);
+    --color-user-a-dark: #06b6d4;
+    --color-user-a-glow: rgba(34, 211, 238, 0.5);
+
+    /* User B - Lime Neon */
+    --color-user-b: #84cc16;
+    --color-user-b-light: rgba(132, 204, 22, 0.15);
+    --color-user-b-dark: #65a30d;
+    --color-user-b-glow: rgba(132, 204, 22, 0.5);
+
+    /* Moderator - Magenta/Purple Neon */
+    --color-moderator: #e879f9;
+    --color-moderator-light: rgba(232, 121, 249, 0.15);
+    --color-moderator-dark: #d946ef;
+    --color-moderator-glow: rgba(232, 121, 249, 0.6);
+    --color-moderator-gradient-from: #c084fc;
+    --color-moderator-gradient-to: #f472b6;
+
+    /* Semantic Colors - Neon variants */
+    --color-success: #4ade80;
+    --color-success-light: rgba(74, 222, 128, 0.15);
+    --color-warning: #fbbf24;
+    --color-warning-light: rgba(251, 191, 36, 0.15);
+    --color-error: #f87171;
+    --color-error-light: rgba(248, 113, 113, 0.15);
+    --color-info: #60a5fa;
+    --color-info-light: rgba(96, 165, 250, 0.15);
+
+    /* Border Colors */
+    --color-border-primary: #2a2a3a;
+    --color-border-secondary: #3a3a4a;
+    --color-border-focus: var(--color-user-a);
+
+    /* Shadow System - Dark Mode */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+
+    /* Glow Effects */
+    --glow-user-a: 0 0 30px var(--color-user-a-glow), 0 0 60px rgba(34, 211, 238, 0.2);
+    --glow-user-b: 0 0 30px var(--color-user-b-glow), 0 0 60px rgba(132, 204, 22, 0.2);
+    --glow-moderator: 0 0 30px var(--color-moderator-glow), 0 0 60px rgba(232, 121, 249, 0.3);
+
+    /* Overlay */
+    --color-overlay: rgba(0, 0, 0, 0.7);
+
+    /* Live Indicator */
+    --color-live: #f87171;
+    --color-live-glow: rgba(248, 113, 113, 0.6);
   }
 }
 
+/* -----------------------------------------------------------------------------
+   3. TYPOGRAPHY SYSTEM
+   ----------------------------------------------------------------------------- */
+:root {
+  /* Font Families */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type Scale (based on 1rem = 16px) */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: 1.5rem;      /* 24px */
+  --text-3xl: 1.875rem;    /* 30px */
+
+  /* Line Heights */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+
+  /* Letter Spacing */
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+
+  /* Font Weights */
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+}
+
+/* -----------------------------------------------------------------------------
+   4. SPACING SYSTEM (4px base grid)
+   ----------------------------------------------------------------------------- */
+:root {
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+
+  /* Panel-specific spacing */
+  --panel-padding: var(--space-4);
+  --panel-gap: var(--space-4);
+  --message-gap: var(--space-2);
+
+  /* Border Radius */
+  --radius-sm: 0.25rem;   /* 4px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+  --radius-xl: 1rem;      /* 16px */
+  --radius-full: 9999px;
+}
+
+/* -----------------------------------------------------------------------------
+   5. TAILWIND THEME INTEGRATION
+   ----------------------------------------------------------------------------- */
+@theme inline {
+  --color-background: var(--color-bg-primary);
+  --color-foreground: var(--color-text-primary);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+/* -----------------------------------------------------------------------------
+   6. BASE STYLES
+   ----------------------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Smooth transitions for theme switching */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-timing-function: ease;
+  transition-duration: 0.15s;
+}
+
+/* Disable transitions on page load to prevent flash */
+.no-transitions *, .no-transitions *::before, .no-transitions *::after {
+  transition: none !important;
+}
+
+/* -----------------------------------------------------------------------------
+   7. CUSTOM SCROLLBAR
+   ----------------------------------------------------------------------------- */
+:root {
+  --scrollbar-width: 6px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: var(--color-border-secondary);
+  --scrollbar-thumb-hover: var(--color-text-tertiary);
+}
+
+.dark {
+  --scrollbar-thumb: var(--color-border-secondary);
+  --scrollbar-thumb-hover: var(--color-text-tertiary);
+}
+
+/* Webkit Scrollbar */
+::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-width);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Firefox Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* -----------------------------------------------------------------------------
+   8. UTILITY CLASSES
+   ----------------------------------------------------------------------------- */
+
+/* Text utilities using CSS variables */
+.text-primary { color: var(--color-text-primary); }
+.text-secondary { color: var(--color-text-secondary); }
+.text-tertiary { color: var(--color-text-tertiary); }
+.text-muted { color: var(--color-text-muted); }
+
+/* Background utilities */
+.bg-surface { background: var(--color-bg-secondary); }
+.bg-elevated { background: var(--color-bg-elevated); }
+
+/* User-specific accent utilities */
+.accent-user-a { color: var(--color-user-a); }
+.accent-user-b { color: var(--color-user-b); }
+.accent-moderator { color: var(--color-moderator); }
+
+.bg-user-a { background: var(--color-user-a); }
+.bg-user-b { background: var(--color-user-b); }
+.bg-moderator { background: var(--color-moderator); }
+
+.bg-user-a-light { background: var(--color-user-a-light); }
+.bg-user-b-light { background: var(--color-user-b-light); }
+.bg-moderator-light { background: var(--color-moderator-light); }
+
+/* Border utilities */
+.border-user-a { border-color: var(--color-user-a); }
+.border-user-b { border-color: var(--color-user-b); }
+.border-moderator { border-color: var(--color-moderator); }
+
+/* Glow utilities (for dark mode emphasis) */
+.glow-user-a { box-shadow: var(--glow-user-a); }
+.glow-user-b { box-shadow: var(--glow-user-b); }
+.glow-moderator { box-shadow: var(--glow-moderator); }
+
+/* Shadow utilities */
+.shadow-theme-sm { box-shadow: var(--shadow-sm); }
+.shadow-theme-md { box-shadow: var(--shadow-md); }
+.shadow-theme-lg { box-shadow: var(--shadow-lg); }
+.shadow-theme-xl { box-shadow: var(--shadow-xl); }
+
+/* Monospace for tech elements */
+.font-tech {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-wider);
+}
+
+/* Focus ring utility */
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-bg-primary), 0 0 0 4px var(--color-border-focus);
+}
+
+/* -----------------------------------------------------------------------------
+   9. ANIMATION SYSTEM - Round 2: State Transitions
+   ----------------------------------------------------------------------------- */
+
+/* Fade In - For phase transitions and panel mounts */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Soft Pulse - Refined loading animation */
+@keyframes softPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.98);
+  }
+}
+
+/* Shimmer - For syncing/loading text */
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* Pulse Glow - For active status badges */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--pulse-color, rgba(34, 197, 94, 0.4));
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 8px 4px var(--pulse-color, rgba(34, 197, 94, 0.2));
+    opacity: 0.9;
+  }
+}
+
+/* Dot Bounce - For streaming indicator */
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Spin - Improved spinner */
+@keyframes smoothSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Scale Press - Button feedback */
+@keyframes scalePress {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Animation utility classes */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out forwards;
+}
+
+.animate-soft-pulse {
+  animation: softPulse 2s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-text-muted) 25%,
+    var(--color-text-secondary) 50%,
+    var(--color-text-muted) 75%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 2s linear infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.animate-dot-bounce {
+  animation: dotBounce 1.4s ease-in-out infinite;
+}
+
+.animate-dot-bounce-1 {
+  animation: dotBounce 1.4s ease-in-out infinite;
+  animation-delay: 0s;
+}
+
+.animate-dot-bounce-2 {
+  animation: dotBounce 1.4s ease-in-out infinite;
+  animation-delay: 0.16s;
+}
+
+.animate-dot-bounce-3 {
+  animation: dotBounce 1.4s ease-in-out infinite;
+  animation-delay: 0.32s;
+}
+
+.animate-smooth-spin {
+  animation: smoothSpin 1s linear infinite;
+}
+
+/* Button interaction enhancements */
+.btn-interactive {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-interactive:hover {
+  transform: translateY(-1px);
+}
+
+.btn-interactive:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.1s;
+}
+
+.btn-interactive:disabled {
+  transform: none;
+}
+
+/* Phase transition container */
+.phase-content {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Status badge with pulse */
+.badge-active {
+  --pulse-color: rgba(34, 197, 94, 0.4);
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.badge-active-user-a {
+  --pulse-color: var(--color-user-a-glow);
+}
+
+.badge-active-user-b {
+  --pulse-color: var(--color-user-b-glow);
+}
+
+/* -----------------------------------------------------------------------------
+   10. PANEL PERSONALITY SYSTEM - Round 3: Identity
+   ----------------------------------------------------------------------------- */
+
+/* Glowing header base - subtle in light, prominent in dark */
+.panel-header-glow {
+  position: relative;
+  transition: box-shadow 0.3s ease;
+}
+
+.panel-header-glow::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--header-glow-color, var(--color-border-primary)), transparent);
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.dark .panel-header-glow::after {
+  opacity: 1;
+  height: 2px;
+  box-shadow: 0 0 10px var(--header-glow-color, var(--color-border-primary));
+}
+
+.panel-header-user-a {
+  --header-glow-color: var(--color-user-a);
+}
+
+.panel-header-user-b {
+  --header-glow-color: var(--color-user-b);
+}
+
+.panel-header-moderator {
+  --header-glow-color: var(--color-moderator);
+}
+
+/* Neon border animation */
+@keyframes borderGlow {
+  0%, 100% {
+    opacity: 0.5;
+    filter: blur(0px);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(1px);
+  }
+}
+
+@keyframes borderSlide {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+/* Panel with animated neon border */
+.panel-neon {
+  position: relative;
+  border: 1px solid var(--color-border-primary);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.panel-neon::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--panel-accent-color) 0%,
+    transparent 30%,
+    transparent 70%,
+    var(--panel-accent-color) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  animation: borderSlide 4s linear infinite;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.dark .panel-neon::before {
+  opacity: 0.6;
+}
+
+.dark .panel-neon:hover::before {
+  opacity: 1;
+}
+
+.panel-neon-user-a {
+  --panel-accent-color: var(--color-user-a);
+}
+
+.panel-neon-user-b {
+  --panel-accent-color: var(--color-user-b);
+}
+
+.panel-neon-moderator {
+  --panel-accent-color: var(--color-moderator);
+}
+
+/* Holographic panel backdrop with scan lines */
+.panel-holographic {
+  position: relative;
+  background: var(--color-bg-secondary);
+  overflow: hidden;
+}
+
+.panel-holographic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.02) 2px,
+    rgba(255, 255, 255, 0.02) 4px
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.dark .panel-holographic::after {
+  opacity: 1;
+}
+
+/* Presence indicator with rotating rings */
+@keyframes ringRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ringPulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.05);
+  }
+}
+
+.presence-indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.presence-indicator::before,
+.presence-indicator::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--indicator-color, var(--color-text-muted));
+  pointer-events: none;
+}
+
+.presence-indicator::before {
+  inset: -4px;
+  opacity: 0.4;
+  animation: ringPulse 2s ease-in-out infinite;
+}
+
+.presence-indicator::after {
+  inset: -8px;
+  opacity: 0.2;
+  animation: ringRotate 8s linear infinite;
+  border-style: dashed;
+}
+
+.presence-indicator-user-a {
+  --indicator-color: var(--color-user-a);
+}
+
+.presence-indicator-user-b {
+  --indicator-color: var(--color-user-b);
+}
+
+.presence-indicator-moderator {
+  --indicator-color: var(--color-moderator);
+}
+
+/* -----------------------------------------------------------------------------
+   11. MESSAGE SYSTEM - Round 4: Conversation Flow
+   ----------------------------------------------------------------------------- */
+
+/* Message entry animation */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-enter {
+  animation: slideUpFade 0.3s ease-out forwards;
+}
+
+/* Message bubble base */
+.message-bubble {
+  position: relative;
+  max-width: 75%;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1rem;
+  transition: all 0.2s ease;
+}
+
+/* Message bubble tail - left pointing (other user's messages) */
+.message-bubble-left::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  bottom: 8px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-radius: 0 0 0 4px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* Message bubble tail - right pointing (own messages) */
+.message-bubble-right::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  bottom: 8px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-radius: 0 0 4px 0;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+/* Hover effect for timestamp reveal */
+.message-bubble:hover .message-timestamp {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.message-timestamp {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: all 0.2s ease;
+  font-size: 0.625rem;
+  margin-top: 0.25rem;
+}
+
+/* Message bubble variants */
+.message-own {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.message-other {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.message-moderator {
+  box-shadow: 0 2px 8px rgba(168, 85, 247, 0.15);
+}
+
+.dark .message-moderator {
+  box-shadow: 0 2px 12px rgba(232, 121, 249, 0.2);
+}
+
+/* AI message typing indicator */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-moderator);
+}
+
+/* Message container scrolling */
+.messages-container {
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+
+/* -----------------------------------------------------------------------------
+   12. HUD INTERFACE - Round 5: Command Center
+   ----------------------------------------------------------------------------- */
+
+/* Scan line animation for Live badge */
+@keyframes scanLine {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-scan-line {
+  animation: scanLine 2s ease-in-out infinite;
+}
+
+/* Scrolling text for data readout */
+@keyframes scrollText {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-text {
+  animation: scrollText 30s linear infinite;
+}
+
+/* Phase progress timeline */
+.phase-timeline {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.phase-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phase-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-secondary);
+  background: transparent;
+  transition: all 0.3s ease;
+}
+
+.phase-dot.completed {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.phase-dot.active {
+  background: var(--color-moderator);
+  border-color: var(--color-moderator);
+  box-shadow: 0 0 10px var(--color-moderator-glow);
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.phase-connector {
+  width: 24px;
+  height: 2px;
+  background: var(--color-border-secondary);
+  position: relative;
+}
+
+.phase-connector::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  background: var(--color-border-secondary);
+  border-radius: 1px;
+}
+
+.phase-connector.completed {
+  background: var(--color-success);
+}
+
+.phase-connector.completed::before {
+  background: var(--color-success);
+}
+
+/* HUD corner glow on hover */
+.hud-frame:hover .corner-bracket {
+  color: var(--color-moderator);
+  filter: drop-shadow(0 0 4px var(--color-moderator-glow));
+}
+
+/* -----------------------------------------------------------------------------
+   13. MODERATOR PRESENCE - Round 6: The Synthetic Mind
+   ----------------------------------------------------------------------------- */
+
+/* Slow spin for outer ring */
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slowSpin 20s linear infinite;
+}
+
+/* Vertical scan line */
+@keyframes scanVertical {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+.animate-scan-vertical {
+  animation: scanVertical 3s ease-in-out infinite;
+}
+
+/* Neural pulse for connections */
+@keyframes neuralPulse {
+  0%, 100% {
+    opacity: 0.3;
+    stroke-width: 0.5;
+  }
+  50% {
+    opacity: 1;
+    stroke-width: 1.5;
+  }
+}
+
+.animate-neural-pulse {
+  animation: neuralPulse 2s ease-in-out infinite;
+}
+
+/* Radial gradient utility */
+.bg-gradient-radial {
+  background: radial-gradient(circle, var(--tw-gradient-from), var(--tw-gradient-to));
+}
+
+/* -----------------------------------------------------------------------------
+   14. SPECTATOR EXPERIENCE - Round 8: Gallery View
+   ----------------------------------------------------------------------------- */
+
+/* Virtualized message list for performance */
+.message-virtualized {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 50px;
+}
+
+/* Spectator mode styling */
+.spectator-mode .message-bubble {
+  opacity: 0.95;
+}
+
+.spectator-mode .input-area {
+  display: none;
+}
+
+/* Spectator overlay effect */
+.spectator-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 90%,
+    var(--color-bg-primary) 100%
+  );
+}
+
+/* Performance mode classes */
+.perf-reduced .animate-slow-spin,
+.perf-reduced .animate-scan-line,
+.perf-reduced .animate-scan-vertical,
+.perf-reduced .animate-neural-pulse,
+.perf-reduced .animate-scroll-text {
+  animation: none;
+}
+
+.perf-minimal * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Contain for render isolation */
+.panel-container {
+  contain: layout style paint;
+}
+
+/* -----------------------------------------------------------------------------
+   15. ATMOSPHERE - Round 9: Digital Realm
+   ----------------------------------------------------------------------------- */
+
+/* CRT scan line overlay */
+.crt-scanlines::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 1px,
+    rgba(0, 0, 0, 0.02) 1px,
+    rgba(0, 0, 0, 0.02) 2px
+  );
+  opacity: 0;
+  z-index: 9999;
+}
+
+.dark .crt-scanlines::after {
+  opacity: 1;
+}
+
+/* Phase-based ambient glow */
+.ambient-waiting {
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-primary) 0%,
+    rgba(34, 211, 238, 0.02) 100%
+  );
+}
+
+.ambient-confirming {
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-primary) 0%,
+    rgba(251, 191, 36, 0.02) 100%
+  );
+}
+
+.ambient-active {
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-primary) 0%,
+    rgba(168, 85, 247, 0.02) 100%
+  );
+}
+
+.dark .ambient-waiting {
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-primary) 0%,
+    rgba(34, 211, 238, 0.05) 100%
+  );
+}
+
+.dark .ambient-confirming {
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-primary) 0%,
+    rgba(251, 191, 36, 0.05) 100%
+  );
+}
+
+.dark .ambient-active {
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-primary) 0%,
+    rgba(168, 85, 247, 0.08) 100%
+  );
+}
+
+/* Glitch effect for phase transitions */
+@keyframes glitch {
+  0%, 100% {
+    transform: translate(0);
+    filter: none;
+  }
+  20% {
+    transform: translate(-2px, 1px);
+    filter: hue-rotate(90deg);
+  }
+  40% {
+    transform: translate(2px, -1px);
+    filter: hue-rotate(-90deg);
+  }
+  60% {
+    transform: translate(-1px, 2px);
+  }
+  80% {
+    transform: translate(1px, -2px);
+  }
+}
+
+.glitch-effect {
+  animation: glitch 0.3s ease-in-out;
+}
+
+/* Panel glass effect for dark mode */
+.dark .panel-glass {
+  background: rgba(18, 18, 26, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-fade-in-up,
+  .animate-soft-pulse,
+  .animate-shimmer,
+  .animate-pulse-glow,
+  .animate-dot-bounce,
+  .animate-dot-bounce-1,
+  .animate-dot-bounce-2,
+  .animate-dot-bounce-3,
+  .animate-smooth-spin {
+    animation: none;
+  }
+
+  .btn-interactive:hover,
+  .btn-interactive:active {
+    transform: none;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
