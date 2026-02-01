@@ -62,11 +62,12 @@ Plans:
   2. Moderator generates contextual guidance based on conversation content
   3. System detects heated exchanges (rapid messages, escalating language)
   4. Flow analysis metrics are available to supervisor for routing decisions
-**Plans**: 2 plans
+**Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Moderator agent module with introduction generation and conversation metrics
-- [ ] 03-02-PLAN.md — Stream integration with escalation detection and UI updates
+- [x] 03-01-PLAN.md — Moderator agent module with introduction generation and conversation metrics
+- [x] 03-02-PLAN.md — Stream integration with escalation detection and UI updates
+- [ ] 03-03-PLAN.md — Wire moderator introduction and messages to ModeratorPanel (gap closure)
 
 ### Phase 4: Intervention System
 **Goal**: Moderator can mute/unmute participants with graduated response levels based on conversation state
@@ -139,7 +140,7 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 |-------|----------------|--------|-----------|
 | 1. Core Infrastructure | 3/3 | COMPLETE | 2026-02-01 |
 | 2. Supervisor & Real-Time | 3/3 | COMPLETE | 2026-02-01 |
-| 3. Conversation Flow | 0/2 | PLANNED | - |
+| 3. Conversation Flow | 2/3 | GAP_CLOSURE | - |
 | 4. Intervention System | 0/2 | Not started | - |
 | 5. Fact-Checking | 0/2 | Not started | - |
 | 6. Audio Output | 0/2 | Not started | - |
@@ -147,4 +148,4 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01 (Phase 3 planned)*
+*Last updated: 2026-02-01 (Phase 3 gap closure planned)*
