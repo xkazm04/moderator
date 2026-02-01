@@ -20,6 +20,10 @@ function sanitizeSession(session: Session) {
         ? { occupied: true, confirmed: session.slots.right.confirmed }
         : null,
     },
+    // Include moderator introduction when available (undefined until async generation completes)
+    introduction: session.introduction,
+    // Include session start time when active
+    startedAt: session.startedAt,
   };
 }
 
