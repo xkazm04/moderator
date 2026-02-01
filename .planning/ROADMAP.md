@@ -127,11 +127,12 @@ Plans:
   2. Research agents gather web information on submitted topics during prep phase
   3. "Simulate political debate" test button generates realistic conversation for development
   4. Topic context is available to moderator when session begins
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
+- [ ] 07-01-PLAN.md — Topic input UI in UserPanel during confirming phase
+- [ ] 07-02-PLAN.md — Prep phase with Tavily research and context injection
+- [ ] 07-03-PLAN.md — Political debate test button and simulation presets
 
 ## Progress
 
@@ -147,8 +148,8 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 | 4. Intervention System | 4/4 | COMPLETE | 2026-02-01 |
 | 5. Fact-Checking | 0/3 | PLANNED | - |
 | 6. Audio Output | 0/2 | PLANNED | - |
-| 7. Prep Phase & Testing | 0/2 | Not started | - |
+| 7. Prep Phase & Testing | 0/3 | PLANNED | - |
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01 (Phase 5 planned)*
+*Last updated: 2026-02-01 (Phase 7 planned)*
