@@ -96,11 +96,12 @@ Plans:
   2. Fact-checks appear at natural conversation pauses, not immediately after claims
   3. Every fact-check includes source URLs (never presented without attribution)
   4. Fact-checking runs in background without blocking conversation flow
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
+- [ ] 05-01-PLAN.md — Fact-checking types and LLM-based claim extraction agent
+- [ ] 05-02-PLAN.md — Tavily web search verification and pending fact-check queue
+- [ ] 05-03-PLAN.md — Wire fact-checking to stream API, hooks, and ModeratorPanel UI
 
 ### Phase 6: Audio Output
 **Goal**: Moderator speaks responses via ElevenLabs text-to-speech with low latency
@@ -144,10 +145,10 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 | 2. Supervisor & Real-Time | 3/3 | COMPLETE | 2026-02-01 |
 | 3. Conversation Flow | 3/3 | COMPLETE | 2026-02-01 |
 | 4. Intervention System | 4/4 | COMPLETE | 2026-02-01 |
-| 5. Fact-Checking | 0/2 | Not started | - |
+| 5. Fact-Checking | 0/3 | PLANNED | - |
 | 6. Audio Output | 0/2 | PLANNED | - |
 | 7. Prep Phase & Testing | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01 (Phase 6 planned)*
+*Last updated: 2026-02-01 (Phase 5 planned)*
