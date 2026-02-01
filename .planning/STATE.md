@@ -5,24 +5,24 @@
 See: .planning/PROJECT.md (updated 2026-02-01)
 
 **Core value:** Keep conversations honest, factual, and focused on solutions rather than empty words — with an AI moderator that has real-time research capabilities and can enforce civility.
-**Current focus:** Phase 3 - Conversation Flow
+**Current focus:** Phase 3 - Conversation Flow (COMPLETE)
 
 ## Current Position
 
 Phase: 3 of 7 (Conversation Flow)
-Plan: 1 of 2 in current phase
-Status: In progress
-Last activity: 2026-02-01 — Completed 03-01-PLAN.md
+Plan: 2 of 2 in current phase
+Status: Phase complete
+Last activity: 2026-02-01 - Completed 03-02-PLAN.md
 
-Progress: [█████░░░░░] 50% (Phase 3)
-Overall: [████░░░░░░] 43% (3/7 phases)
+Progress: [██████████] 100% (Phase 3)
+Overall: [████░░░░░░] 43% (3/7 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 3 min
-- Total execution time: 22 min
+- Total execution time: 26 min
 
 **By Phase:**
 
@@ -30,10 +30,10 @@ Overall: [████░░░░░░] 43% (3/7 phases)
 |-------|-------|-------|----------|--------|
 | 01-core-infrastructure | 3 | 12 min | 4 min | COMPLETE |
 | 02-supervisor-real-time | 3 | 8 min | 2.7 min | COMPLETE |
-| 03-conversation-flow | 1 | 2 min | 2 min | IN PROGRESS |
+| 03-conversation-flow | 2 | 6 min | 3 min | COMPLETE |
 
 **Recent Trend:**
-- Last 5 plans: 02-01 (3 min), 02-02 (2 min), 02-03 (3 min), 03-01 (2 min)
+- Last 5 plans: 02-02 (2 min), 02-03 (3 min), 03-01 (2 min), 03-02 (4 min)
 - Trend: Steady execution velocity
 
 *Updated after each plan completion*
@@ -60,6 +60,8 @@ Recent decisions affecting current work:
 - Direct ChatAnthropic for moderator functions (avoids polluting conversation state)
 - Async introduction generation on phase transition (non-blocking)
 - Velocity pre-filter before LLM evaluation (reduces latency)
+- Guidance evaluation every 5 user turns (balances responsiveness vs over-moderation)
+- 10-second auto-hide for intervention/guidance messages
 
 ### Pending Todos
 
@@ -72,9 +74,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 03-01-PLAN.md
+Stopped at: Completed 03-02-PLAN.md (Phase 3 complete)
 Resume file: None
-Next step: Execute 03-02-PLAN.md
+Next step: Execute Phase 4 plans (if exists) or continue to Phase 5+
 
 ---
 *State initialized: 2026-02-01*
