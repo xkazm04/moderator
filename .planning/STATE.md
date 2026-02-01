@@ -10,19 +10,19 @@ See: .planning/PROJECT.md (updated 2026-02-01)
 ## Current Position
 
 Phase: 3 of 7 (Conversation Flow)
-Plan: 0 of 2 in current phase
-Status: Planned, ready to execute
-Last activity: 2026-02-01 — Created Phase 3 plans
+Plan: 1 of 2 in current phase
+Status: In progress
+Last activity: 2026-02-01 — Completed 03-01-PLAN.md
 
-Progress: [░░░░░░░░░░] 0% (Phase 3)
-Overall: [███░░░░░░░] 29% (2/7 phases)
+Progress: [█████░░░░░] 50% (Phase 3)
+Overall: [████░░░░░░] 43% (3/7 phases)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
+- Total plans completed: 7
 - Average duration: 3 min
-- Total execution time: 20 min
+- Total execution time: 22 min
 
 **By Phase:**
 
@@ -30,9 +30,10 @@ Overall: [███░░░░░░░] 29% (2/7 phases)
 |-------|-------|-------|----------|--------|
 | 01-core-infrastructure | 3 | 12 min | 4 min | COMPLETE |
 | 02-supervisor-real-time | 3 | 8 min | 2.7 min | COMPLETE |
+| 03-conversation-flow | 1 | 2 min | 2 min | IN PROGRESS |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (4 min), 02-01 (3 min), 02-02 (2 min), 02-03 (3 min)
+- Last 5 plans: 02-01 (3 min), 02-02 (2 min), 02-03 (3 min), 03-01 (2 min)
 - Trend: Steady execution velocity
 
 *Updated after each plan completion*
@@ -56,6 +57,9 @@ Recent decisions affecting current work:
 - Use zod for request validation in stream endpoint
 - HumanMessage.additional_kwargs stores user metadata (userId, side, timestamp)
 - sessionId as thread_id ensures shared conversation context
+- Direct ChatAnthropic for moderator functions (avoids polluting conversation state)
+- Async introduction generation on phase transition (non-blocking)
+- Velocity pre-filter before LLM evaluation (reduces latency)
 
 ### Pending Todos
 
@@ -68,9 +72,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Phase 3 planned
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
-Next step: Execute Phase 3
+Next step: Execute 03-02-PLAN.md
 
 ---
 *State initialized: 2026-02-01*
