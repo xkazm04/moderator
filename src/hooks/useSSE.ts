@@ -8,6 +8,7 @@ export interface Message {
   side: "left" | "right" | null;
   timestamp: number;
   type: "human" | "ai";
+  moderatorType?: "introduction" | "guidance" | "intervention";
 }
 
 export interface UseSSEOptions {
@@ -22,6 +23,7 @@ interface UseSSEReturn {
   error: string | null;
   sendMessage: (content: string) => Promise<void>;
   loadHistory: () => Promise<void>;
+  loadIntroduction: () => Promise<void>;
 }
 
 export function useSSE(options: UseSSEOptions): UseSSEReturn {
@@ -32,6 +34,8 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
 
   // Track if we've loaded history to avoid duplicate loads
   const historyLoaded = useRef(false);
+  // Track if introduction has been loaded
+  const introductionLoaded = useRef(false);
 
   const loadHistory = useCallback(async (): Promise<void> => {
     if (!sessionId) return;
@@ -127,6 +131,19 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
                   }
                 }
 
+                // Handle moderator events (intervention/guidance)
+                if (parsed.type === "moderator" && parsed.content) {
+                  const moderatorMessage: Message = {
+                    id: crypto.randomUUID(),
+                    content: parsed.content,
+                    side: null,
+                    timestamp: Date.now(),
+                    type: "ai",
+                    moderatorType: parsed.moderatorType as "intervention" | "guidance",
+                  };
+                  setMessages((prev) => [...prev, moderatorMessage]);
+                }
+
                 if (parsed.type === "done") {
                   // Add complete AI message
                   if (aiContent.trim()) {
@@ -159,5 +176,52 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
     }
   }, [sessionId, userId, side]);
 
-  return { messages, isStreaming, error, sendMessage, loadHistory };
+  /**
+   * Load moderator introduction from session API.
+   * Adds as first AI message with moderatorType: "introduction" if available.
+   */
+  const loadIntroduction = useCallback(async (): Promise<void> => {
+    if (!sessionId || introductionLoaded.current) return;
+
+    try {
+      const response = await fetch(`/api/session?id=${encodeURIComponent(sessionId)}`);
+
+      if (!response.ok) {
+        throw new Error(`Failed to load session: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.introduction) {
+        // Check if introduction is already in messages to avoid duplicates
+        setMessages((prev) => {
+          const hasIntroduction = prev.some(
+            (m) => m.moderatorType === "introduction"
+          );
+          if (hasIntroduction) {
+            return prev;
+          }
+
+          // Add introduction as first message
+          const introMessage: Message = {
+            id: crypto.randomUUID(),
+            content: data.introduction,
+            side: null,
+            timestamp: data.startedAt || Date.now(),
+            type: "ai",
+            moderatorType: "introduction",
+          };
+
+          return [introMessage, ...prev];
+        });
+
+        introductionLoaded.current = true;
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to load introduction";
+      setError(errorMessage);
+    }
+  }, [sessionId]);
+
+  return { messages, isStreaming, error, sendMessage, loadHistory, loadIntroduction };
 }
