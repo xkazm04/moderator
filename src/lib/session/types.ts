@@ -1,11 +1,14 @@
+import type { ResearchResult } from "../research/types";
+
 /**
  * Session phase lifecycle:
  * - waiting: Session created, waiting for users to join slots
  * - confirming: Both slots filled, waiting for presence confirmation
+ * - prep: Both confirmed, research running
  * - active: Both users confirmed, messaging can begin
  * - ended: Session has concluded
  */
-export type SessionPhase = "waiting" | "confirming" | "active" | "ended";
+export type SessionPhase = "waiting" | "confirming" | "prep" | "active" | "ended";
 
 /**
  * A slot occupied by a user in a session.
@@ -43,4 +46,8 @@ export interface Session {
   introduction?: string;
   /** Timestamp when session became active */
   startedAt?: number;
+  /** Research results from topic research during prep phase */
+  researchResults?: ResearchResult[];
+  /** Status of topic research */
+  researchStatus?: "pending" | "running" | "complete" | "failed" | "skipped";
 }
