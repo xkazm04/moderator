@@ -11,7 +11,7 @@ This roadmap delivers an AI-moderated conversation platform in 7 phases. The cri
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
 - [x] **Phase 1: Core Infrastructure** - Next.js app with LangGraph orchestrator and three-panel UI shell
-- [ ] **Phase 2: Supervisor & Real-Time** - Real-time message synchronization with supervisor routing
+- [x] **Phase 2: Supervisor & Real-Time** - Real-time message synchronization with supervisor routing
 - [ ] **Phase 3: Conversation Flow** - Moderator introduces and guides conversation with escalation detection
 - [ ] **Phase 4: Intervention System** - Mute/unmute controls with graduated response based on confidence
 - [ ] **Phase 5: Fact-Checking** - Silent claim detection with source-attributed verification
@@ -49,9 +49,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Session store, API endpoint, and useSession hook for slot management
-- [ ] 02-02-PLAN.md — Extended streaming API with session validation and message history
-- [ ] 02-03-PLAN.md — Complete chat UI with slot claiming, presence confirmation, and real-time messaging
+- [x] 02-01-PLAN.md — Session store, API endpoint, and useSession hook for slot management
+- [x] 02-02-PLAN.md — Extended streaming API with session validation and message history
+- [x] 02-03-PLAN.md — Complete chat UI with slot claiming, presence confirmation, and real-time messaging
 
 ### Phase 3: Conversation Flow
 **Goal**: AI moderator actively participates in conversation, introducing itself and guiding discussion
@@ -138,7 +138,7 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core Infrastructure | 3/3 | COMPLETE | 2026-02-01 |
-| 2. Supervisor & Real-Time | 0/3 | Not started | - |
+| 2. Supervisor & Real-Time | 3/3 | COMPLETE | 2026-02-01 |
 | 3. Conversation Flow | 0/2 | Not started | - |
 | 4. Intervention System | 0/2 | Not started | - |
 | 5. Fact-Checking | 0/2 | Not started | - |
@@ -147,4 +147,4 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01 (Phase 2 planned)*
+*Last updated: 2026-02-01 (Phase 2 complete)*

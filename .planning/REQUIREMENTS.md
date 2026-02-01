@@ -12,18 +12,18 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **INFRA-01**: Next.js app with Tailwind CSS styling
 - [x] **INFRA-02**: SSE streaming for LangGraph agent responses to frontend
 - [x] **INFRA-03**: LangGraph orchestrator with supervisor pattern for multi-agent coordination
-- [ ] **INFRA-04**: Real-time message synchronization between participants
+- [x] **INFRA-04**: Real-time message synchronization between participants
 
 ### Conversation Flow
 
-- [ ] **FLOW-01**: User can access page and take one of two available slots (left/right)
+- [x] **FLOW-01**: User can access page and take one of two available slots (left/right)
 - [ ] **FLOW-02**: User can enter bullet-point topics before confirming presence
 - [ ] **FLOW-03**: Research agents gather web information on submitted topics during prep phase
-- [ ] **FLOW-04**: Both users confirm presence via button click to start session
+- [x] **FLOW-04**: Both users confirm presence via button click to start session
 - [ ] **FLOW-05**: AI moderator introduces itself when session starts
-- [ ] **FLOW-06**: Text-based messaging between participants (simulates audio)
+- [x] **FLOW-06**: Text-based messaging between participants (simulates audio)
 - [ ] **FLOW-07**: AI moderator actively guides conversation based on submitted topics
-- [ ] **FLOW-08**: Conversation memory maintained throughout session
+- [x] **FLOW-08**: Conversation memory maintained throughout session
 
 ### Moderation & Intervention
 
@@ -50,7 +50,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **UI-01**: Three-panel layout (User A left | Moderator silhouette center | User B right)
 - [ ] **UI-02**: Clear visual indicators for mute state
 - [x] **UI-03**: Moderator represented by silhouette (distinct non-human presence)
-- [ ] **UI-04**: "Simulate political debate" test button for development
+- [x] **UI-04**: "Simulate political debate" test button for development
 - [x] **UI-05**: Dynamic, clean, responsive interface
 
 ## v2 Requirements
@@ -107,15 +107,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-01 | Phase 1 | DONE |
 | INFRA-02 | Phase 1 | DONE |
 | INFRA-03 | Phase 1 | DONE |
-| INFRA-04 | Phase 2 | Pending |
-| FLOW-01 | Phase 2 | Pending |
+| INFRA-04 | Phase 2 | DONE |
+| FLOW-01 | Phase 2 | DONE |
 | FLOW-02 | Phase 7 | Pending |
 | FLOW-03 | Phase 7 | Pending |
-| FLOW-04 | Phase 2 | Pending |
+| FLOW-04 | Phase 2 | DONE |
 | FLOW-05 | Phase 3 | Pending |
-| FLOW-06 | Phase 2 | Pending |
+| FLOW-06 | Phase 2 | DONE |
 | FLOW-07 | Phase 3 | Pending |
-| FLOW-08 | Phase 2 | Pending |
+| FLOW-08 | Phase 2 | DONE |
 | MOD-01 | Phase 4 | Pending |
 | MOD-02 | Phase 4 | Pending |
 | MOD-03 | Phase 3 | Pending |
@@ -130,7 +130,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-01 | Phase 1 | DONE |
 | UI-02 | Phase 4 | Pending |
 | UI-03 | Phase 1 | DONE |
-| UI-04 | Phase 7 | Pending |
+| UI-04 | Phase 7 | DONE |
 | UI-05 | Phase 1 | DONE |
 
 **Coverage:**
@@ -140,4 +140,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2025-01-31*
-*Last updated: 2026-02-01 after roadmap creation*
+*Last updated: 2026-02-01 after implementation audit*
