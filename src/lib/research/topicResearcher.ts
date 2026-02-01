@@ -1,51 +1,52 @@
-import { TavilySearch } from "@langchain/tavily";
+import { z } from "zod";
+import { zodToJsonSchema } from "zod-to-json-schema";
+import { getGeminiClient, GEMINI_MODEL, googleSearchTool, extractSources } from "../gemini/client";
 import type { ResearchResult } from "./types";
 
-// Tavily search tool configuration
-const createTavilyTool = () => {
-  if (!process.env.TAVILY_API_KEY) {
-    console.warn("TAVILY_API_KEY not set - research will be skipped");
-    return null;
-  }
-  return new TavilySearch({
-    maxResults: 3,
-    topic: "general",
-  });
-};
+// Schema for structured research output
+const ResearchSchema = z.object({
+  summary: z
+    .string()
+    .describe("A 2-3 sentence summary of the topic based on search results"),
+  keyFacts: z
+    .array(z.string())
+    .describe("5 key facts or important points about the topic"),
+});
 
 /**
- * Research a single topic using Tavily search
+ * Research a single topic using Gemini with Google Search grounding
  */
 export async function researchTopic(topic: string): Promise<ResearchResult | null> {
-  const tool = createTavilyTool();
-  if (!tool) return null;
+  const client = getGeminiClient();
+  if (!client) return null;
 
   try {
-    const query = `background information and key facts about: ${topic}`;
-    const results = await tool.invoke({ query });
+    const response = await client.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: `Research this topic for a moderated discussion: "${topic}"
 
-    // Parse Tavily response (it returns a string that we need to parse)
-    const parsed = typeof results === "string" ? JSON.parse(results) : results;
+Provide background information that would help a moderator understand the topic and guide a productive conversation. Focus on:
+- Key facts and context
+- Different perspectives on the topic
+- Common points of contention`,
+      config: {
+        tools: [googleSearchTool],
+        responseMimeType: "application/json",
+        responseSchema: zodToJsonSchema(ResearchSchema) as object,
+      },
+    });
 
-    // Extract key facts from results (limit to 5)
-    const keyFacts: string[] = [];
-    if (parsed.answer) {
-      // Split answer into sentences, take first 5 meaningful ones
-      const sentences = parsed.answer.split(/[.!?]+/).filter((s: string) => s.trim().length > 20);
-      keyFacts.push(...sentences.slice(0, 5).map((s: string) => s.trim()));
-    }
+    // Extract sources from grounding metadata
+    const rawSources = extractSources(response);
 
-    // Extract sources
-    const sources = (parsed.results || []).slice(0, 3).map((r: { title?: string; url?: string }) => ({
-      title: r.title || "Unknown",
-      url: r.url || "",
-    }));
+    // Parse structured response
+    const parsed = ResearchSchema.parse(JSON.parse(response.text || "{}"));
 
     return {
       topic,
-      summary: parsed.answer || `Research on ${topic}`,
-      keyFacts,
-      sources,
+      summary: parsed.summary,
+      keyFacts: parsed.keyFacts.slice(0, 5), // Limit to 5
+      sources: rawSources.slice(0, 3), // Limit to 3 sources
       timestamp: Date.now(),
     };
   } catch (error) {

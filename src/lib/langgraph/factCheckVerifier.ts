@@ -1,59 +1,20 @@
-import { tavily } from "@tavily/core";
-import { ChatAnthropic } from "@langchain/anthropic";
 import { z } from "zod";
+import { zodToJsonSchema } from "zod-to-json-schema";
+import { getGeminiClient, GEMINI_MODEL, googleSearchTool, extractSources } from "../gemini/client";
 import { VerificationResult, VerificationSource } from "./factCheckTypes";
 
-// Initialize Tavily client (uses TAVILY_API_KEY env var)
-const tavilyClient = tavily();
-
-// Schema for verdict synthesis
+// Schema for Gemini structured output
 const VerdictSchema = z.object({
   verdict: z
     .enum(["supported", "refuted", "inconclusive"])
-    .describe("Whether the claim is supported, refuted, or inconclusive based on sources"),
+    .describe("Whether the claim is supported, refuted, or inconclusive based on search results"),
   summary: z
     .string()
-    .describe("Brief summary (1-2 sentences) explaining the verdict"),
+    .describe("Brief summary (1-2 sentences) explaining the verdict with key evidence"),
 });
 
-// Direct ChatAnthropic instance for verdict synthesis
-const verdictSynthesizer = new ChatAnthropic({
-  modelName: "claude-sonnet-4-20250514",
-  temperature: 0, // Deterministic synthesis
-}).withStructuredOutput(VerdictSchema);
-
-const VERDICT_SYNTHESIS_PROMPT = `You are synthesizing a fact-check verdict based on search results.
-
-Given a claim and search results, determine:
-1. Whether the claim is SUPPORTED (evidence confirms it), REFUTED (evidence contradicts it), or INCONCLUSIVE (mixed/insufficient evidence)
-2. A brief summary explaining why
-
-Be conservative - only mark as supported/refuted if evidence is clear. Use inconclusive for ambiguous cases.`;
-
 /**
- * Synthesize a verdict from search results using LLM analysis.
- */
-async function synthesizeVerdict(
-  claim: string,
-  sources: VerificationSource[]
-): Promise<{ verdict: "supported" | "refuted" | "inconclusive"; summary: string }> {
-  const sourcesText = sources
-    .map((s, i) => `Source ${i + 1}: ${s.title}\n${s.snippet}`)
-    .join("\n\n");
-
-  const result = await verdictSynthesizer.invoke([
-    { role: "system", content: VERDICT_SYNTHESIS_PROMPT },
-    {
-      role: "user",
-      content: `Claim: "${claim}"\n\nSearch Results:\n${sourcesText}`,
-    },
-  ]);
-
-  return result;
-}
-
-/**
- * Verify a claim against web sources using Tavily search.
+ * Verify a claim using Gemini with Google Search grounding.
  * Returns null if no sources found or on error (never shows unsourced fact-check).
  *
  * @param claim - The factual claim to verify
@@ -62,35 +23,47 @@ async function synthesizeVerdict(
 export async function verifyClaim(
   claim: string
 ): Promise<VerificationResult | null> {
+  const client = getGeminiClient();
+  if (!client) return null;
+
   try {
-    // Search Tavily for information about the claim
-    const response = await tavilyClient.search(claim, {
-      maxResults: 3,
-      topic: "general",
-      searchDepth: "basic", // 1 credit per search
+    // Single API call: Gemini searches the web and synthesizes verdict
+    const response = await client.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: `Verify this factual claim using web search: "${claim}"
+
+Determine if the claim is SUPPORTED (evidence confirms it), REFUTED (evidence contradicts it), or INCONCLUSIVE (mixed/insufficient evidence).
+Be conservative - only mark as supported/refuted if evidence is clear.`,
+      config: {
+        tools: [googleSearchTool],
+        responseMimeType: "application/json",
+        responseSchema: zodToJsonSchema(VerdictSchema) as object,
+      },
     });
 
-    // Check if we got results
-    if (!response.results || response.results.length === 0) {
-      // No sources = no fact-check displayed (enforcing source attribution)
+    // Extract sources from grounding metadata
+    const rawSources = extractSources(response);
+
+    // Require at least one source for attribution
+    if (rawSources.length === 0) {
       return null;
     }
 
-    // Map Tavily results to VerificationSource format
-    const sources: VerificationSource[] = response.results.map((result) => ({
-      title: result.title || "Untitled",
-      url: result.url,
-      snippet: result.content || "",
-      relevanceScore: result.score || 0,
+    // Map to VerificationSource format
+    const sources: VerificationSource[] = rawSources.map((s) => ({
+      title: s.title,
+      url: s.url,
+      snippet: "", // Gemini doesn't provide snippets in groundingChunks
+      relevanceScore: 1, // No relevance score from Gemini
     }));
 
-    // Use LLM to synthesize verdict from sources
-    const { verdict, summary } = await synthesizeVerdict(claim, sources);
+    // Parse structured response
+    const parsed = VerdictSchema.parse(JSON.parse(response.text || "{}"));
 
     return {
       claim,
-      verdict,
-      summary,
+      verdict: parsed.verdict,
+      summary: parsed.summary,
       sources,
       verifiedAt: Date.now(),
     };
