@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Infrastructure
 
-- [ ] **INFRA-01**: Next.js app with Tailwind CSS styling
-- [ ] **INFRA-02**: SSE streaming for LangGraph agent responses to frontend
-- [ ] **INFRA-03**: LangGraph orchestrator with supervisor pattern for multi-agent coordination
+- [x] **INFRA-01**: Next.js app with Tailwind CSS styling
+- [x] **INFRA-02**: SSE streaming for LangGraph agent responses to frontend
+- [x] **INFRA-03**: LangGraph orchestrator with supervisor pattern for multi-agent coordination
 - [ ] **INFRA-04**: Real-time message synchronization between participants
 
 ### Conversation Flow
@@ -47,11 +47,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### UI & Experience
 
-- [ ] **UI-01**: Three-panel layout (User A left | Moderator silhouette center | User B right)
+- [x] **UI-01**: Three-panel layout (User A left | Moderator silhouette center | User B right)
 - [ ] **UI-02**: Clear visual indicators for mute state
-- [ ] **UI-03**: Moderator represented by silhouette (distinct non-human presence)
+- [x] **UI-03**: Moderator represented by silhouette (distinct non-human presence)
 - [ ] **UI-04**: "Simulate political debate" test button for development
-- [ ] **UI-05**: Dynamic, clean, responsive interface
+- [x] **UI-05**: Dynamic, clean, responsive interface
 
 ## v2 Requirements
 
@@ -104,9 +104,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | Phase 1 | Pending |
-| INFRA-02 | Phase 1 | Pending |
-| INFRA-03 | Phase 1 | Pending |
+| INFRA-01 | Phase 1 | DONE |
+| INFRA-02 | Phase 1 | DONE |
+| INFRA-03 | Phase 1 | DONE |
 | INFRA-04 | Phase 2 | Pending |
 | FLOW-01 | Phase 2 | Pending |
 | FLOW-02 | Phase 7 | Pending |
@@ -127,11 +127,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUDIO-01 | Phase 6 | Pending |
 | AUDIO-02 | Phase 6 | Pending |
 | AUDIO-03 | Phase 6 | Pending |
-| UI-01 | Phase 1 | Pending |
+| UI-01 | Phase 1 | DONE |
 | UI-02 | Phase 4 | Pending |
-| UI-03 | Phase 1 | Pending |
+| UI-03 | Phase 1 | DONE |
 | UI-04 | Phase 7 | Pending |
-| UI-05 | Phase 1 | Pending |
+| UI-05 | Phase 1 | DONE |
 
 **Coverage:**
 - v1 requirements: 27 total

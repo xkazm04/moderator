@@ -10,7 +10,7 @@ This roadmap delivers an AI-moderated conversation platform in 7 phases. The cri
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Core Infrastructure** - Next.js app with LangGraph orchestrator and three-panel UI shell
+- [x] **Phase 1: Core Infrastructure** - Next.js app with LangGraph orchestrator and three-panel UI shell
 - [ ] **Phase 2: Supervisor & Real-Time** - Real-time message synchronization with supervisor routing
 - [ ] **Phase 3: Conversation Flow** - Moderator introduces and guides conversation with escalation detection
 - [ ] **Phase 4: Intervention System** - Mute/unmute controls with graduated response based on confidence
@@ -32,9 +32,9 @@ This roadmap delivers an AI-moderated conversation platform in 7 phases. The cri
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Project setup with Next.js + Tailwind + LangGraph supervisor skeleton
-- [ ] 01-02-PLAN.md — Three-panel UI layout with moderator silhouette
-- [ ] 01-03-PLAN.md — SSE streaming endpoint connecting LangGraph to frontend
+- [x] 01-01-PLAN.md — Project setup with Next.js + Tailwind + LangGraph supervisor skeleton
+- [x] 01-02-PLAN.md — Three-panel UI layout with moderator silhouette
+- [x] 01-03-PLAN.md — SSE streaming endpoint connecting LangGraph to frontend
 
 ### Phase 2: Supervisor & Real-Time
 **Goal**: Two users can join slots, exchange text messages in real-time, with moderator aware of conversation
@@ -136,7 +136,7 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Core Infrastructure | 0/3 | Planned | - |
+| 1. Core Infrastructure | 3/3 | COMPLETE | 2026-02-01 |
 | 2. Supervisor & Real-Time | 0/2 | Not started | - |
 | 3. Conversation Flow | 0/2 | Not started | - |
 | 4. Intervention System | 0/2 | Not started | - |
@@ -146,4 +146,4 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01*
+*Last updated: 2026-02-01 (Phase 1 complete)*
