@@ -9,12 +9,12 @@ interface UserPanelProps {
   side: "left" | "right";
   label: string;
   sessionId: string | null;
-  sessionPhase: "waiting" | "confirming" | "active" | "ended" | null;
+  sessionPhase: "waiting" | "confirming" | "prep" | "active" | "ended" | null;
   slotState: { occupied: boolean; confirmed: boolean } | null;
   currentUserId: string | null;
   isCurrentUserSlot: boolean;
   onJoin: () => void;
-  onConfirm: () => void;
+  onConfirm: (topics: string[]) => void;
 }
 
 export function UserPanel({
@@ -29,7 +29,26 @@ export function UserPanel({
   onConfirm,
 }: UserPanelProps) {
   const [inputValue, setInputValue] = useState("");
+  const [localTopics, setLocalTopics] = useState<string[]>([]);
+  const [topicsText, setTopicsText] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Parse topics from textarea on change
+  const handleTopicsChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = e.target.value;
+    setTopicsText(text);
+    // Split by newlines, filter empty lines
+    const topics = text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+    setLocalTopics(topics);
+  };
+
+  // Handle confirm with topics
+  const handleConfirmWithTopics = () => {
+    onConfirm(localTopics);
+  };
 
   // Use SSE hook for messaging (only active for current user's slot)
   const { messages, isStreaming, error, isMuted, muteReason, sendMessage, loadHistory } = useSSE({
@@ -145,12 +164,31 @@ export function UserPanel({
       if (isCurrentUserSlot) {
         if (!slotState?.confirmed) {
           return (
-            <div className="flex-1 flex flex-col items-center justify-center gap-4">
+            <div className="flex-1 flex flex-col items-center justify-center gap-4 px-4">
               <span className="text-sm text-text-secondary">
                 Both participants have joined!
               </span>
+              <div className="w-full max-w-sm">
+                <label className="block text-xs text-text-muted mb-1 font-tech">
+                  DISCUSSION TOPICS (optional)
+                </label>
+                <textarea
+                  value={topicsText}
+                  onChange={handleTopicsChange}
+                  placeholder="Enter topics for discussion (one per line)..."
+                  className={`w-full h-24 px-3 py-2 bg-surface-secondary border border-border-primary rounded-lg
+                            text-text-primary placeholder:text-text-muted text-sm
+                            focus:outline-none focus:ring-2 ${accentRing} focus:border-transparent
+                            resize-none transition-colors duration-200`}
+                />
+                {localTopics.length > 0 && (
+                  <span className="text-xs text-text-muted mt-1 block">
+                    {localTopics.length} topic{localTopics.length !== 1 ? "s" : ""} entered
+                  </span>
+                )}
+              </div>
               <motion.button
-                onClick={onConfirm}
+                onClick={handleConfirmWithTopics}
                 {...buttonMotion}
                 className={`px-6 py-3 rounded-lg text-white font-medium ${accentButton} shadow-md hover:shadow-lg`}
               >
@@ -183,6 +221,19 @@ export function UserPanel({
           </div>
         );
       }
+    }
+
+    // Prep phase - research running
+    if (sessionPhase === "prep") {
+      return (
+        <div className="flex-1 flex flex-col items-center justify-center gap-2 phase-content">
+          <div className={`w-4 h-4 rounded-full ${accentDot} animate-soft-pulse`} />
+          <span className="text-sm text-text-secondary">Preparing session...</span>
+          <span className="text-sm text-text-muted animate-shimmer">
+            Researching topics...
+          </span>
+        </div>
+      );
     }
 
     // Active phase - show chat interface

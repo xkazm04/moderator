@@ -6,6 +6,7 @@ import { ThreePanelLayout } from "@/components/layout/ThreePanelLayout";
 import { UserPanel } from "@/components/layout/UserPanel";
 import { ModeratorPanel } from "@/components/layout/ModeratorPanel";
 import { useSession } from "@/hooks/useSession";
+import { useSSE } from "@/hooks/useSSE";
 import { LiveBadge } from "@/components/ui/LiveBadge";
 import { SessionTimer } from "@/components/ui/SessionTimer";
 
@@ -20,8 +21,26 @@ export default function Home() {
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
 
   // Use session hook for state management
-  const { session, isLoading, error, joinSlot, confirmPresence } =
+  const { session, isLoading, error, joinSlot, confirmPresence, setTopics } =
     useSession(sessionId);
+
+  // Use SSE hook at page level for moderator messages
+  const { messages: sseMessages, loadIntroduction } = useSSE({
+    sessionId,
+    userId,
+    side: mySlot,
+  });
+
+  // Extract moderator data from SSE messages
+  const introduction = sseMessages.find(
+    (m) => m.moderatorType === "introduction"
+  )?.content;
+
+  const recentModeratorMsg = sseMessages
+    .filter(
+      (m) => m.moderatorType === "guidance" || m.moderatorType === "intervention"
+    )
+    .slice(-1)[0];
 
   // Initialize session and user on mount
   useEffect(() => {
@@ -89,6 +108,13 @@ export default function Home() {
     }
   }, [session?.phase, sessionStartTime]);
 
+  // Load moderator introduction when session becomes active
+  useEffect(() => {
+    if (session?.phase === "active") {
+      loadIntroduction();
+    }
+  }, [session?.phase, loadIntroduction]);
+
   // Handle joining a slot
   const handleJoin = useCallback(
     async (slot: "left" | "right") => {
@@ -104,11 +130,20 @@ export default function Home() {
     [userId, sessionId, joinSlot]
   );
 
-  // Handle confirming presence
-  const handleConfirm = useCallback(async () => {
+  // Handle confirming presence (with optional topics)
+  const handleConfirm = useCallback(async (topics: string[]) => {
     if (!userId) return;
+    // Set topics first if any were provided
+    if (topics.length > 0) {
+      await setTopics(userId, topics);
+    }
     await confirmPresence(userId);
-  }, [userId, confirmPresence]);
+  }, [userId, confirmPresence, setTopics]);
+
+  // Handle navigating to simulation test page
+  const handleSimulateDebate = useCallback(() => {
+    router.push("/test?preset=politicalDebate&autoStart=true");
+  }, [router]);
 
   // Loading state
   if (isInitializing) {
@@ -128,9 +163,15 @@ export default function Home() {
     <ThreePanelLayout sessionId={sessionId} phase={session?.phase}>
       {/* Status bar */}
       <div className="col-span-3 flex items-center justify-between gap-4 -mt-2 mb-2 px-2">
-        {/* Left: Live badge */}
-        <div className="flex-1 flex justify-start">
+        {/* Left: Live badge + Test button */}
+        <div className="flex-1 flex flex-col gap-2 justify-start items-start">
           <LiveBadge isLive={session?.phase === "active"} />
+          <button
+            onClick={handleSimulateDebate}
+            className="text-xs font-tech px-3 py-1.5 bg-color-moderator/10 hover:bg-color-moderator/20 text-color-moderator border border-color-moderator/30 rounded-full transition-colors"
+          >
+            Simulate Political Debate
+          </button>
         </div>
 
         {/* Center: Phase status */}
@@ -187,7 +228,17 @@ export default function Home() {
         onJoin={() => handleJoin("left")}
         onConfirm={handleConfirm}
       />
-      <ModeratorPanel />
+      <ModeratorPanel
+        introduction={introduction}
+        recentMessage={
+          recentModeratorMsg
+            ? {
+                content: recentModeratorMsg.content,
+                moderatorType: recentModeratorMsg.moderatorType!,
+              }
+            : undefined
+        }
+      />
       <UserPanel
         side="right"
         label="User B"
