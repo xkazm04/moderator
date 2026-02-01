@@ -1,13 +1,38 @@
 "use client";
 
+import { useEffect, useRef, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { ThreePanelLayout } from "@/components/layout/ThreePanelLayout";
 import { SetupForm } from "@/components/simulation/SetupForm";
 import { SpeakerPanel } from "@/components/simulation/SpeakerPanel";
 import { ControlPanel } from "@/components/simulation/ControlPanel";
 import { useSimulation } from "@/hooks/useSimulation";
+import { SIMULATION_PRESETS, type PresetKey } from "@/lib/simulation/presets";
 
-export default function TestPage() {
+function TestPageContent() {
+  const searchParams = useSearchParams();
   const simulation = useSimulation();
+  const hasInitialized = useRef(false);
+
+  // Handle preset and autoStart params
+  useEffect(() => {
+    if (hasInitialized.current) return;
+
+    const presetKey = searchParams.get("preset") as PresetKey | null;
+    const autoStart = searchParams.get("autoStart") === "true";
+
+    if (presetKey && SIMULATION_PRESETS[presetKey]) {
+      hasInitialized.current = true;
+      const preset = SIMULATION_PRESETS[presetKey];
+
+      simulation.create(preset).then((success) => {
+        if (success && autoStart) {
+          // Small delay to let state settle, then start
+          setTimeout(() => simulation.start(), 100);
+        }
+      });
+    }
+  }, [searchParams, simulation]);
 
   // Map simulation phase to session phase for ThreePanelLayout
   const layoutPhase =
@@ -128,5 +153,22 @@ export default function TestPage() {
         </>
       )}
     </ThreePanelLayout>
+  );
+}
+
+export default function TestPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-bg-primary">
+        <div className="flex flex-col items-center gap-4 animate-fade-in-up">
+          <div className="w-8 h-8 border-2 border-color-moderator border-t-transparent rounded-full animate-smooth-spin" />
+          <span className="text-text-muted font-tech text-sm tracking-wide animate-soft-pulse">
+            LOADING SIMULATION
+          </span>
+        </div>
+      </div>
+    }>
+      <TestPageContent />
+    </Suspense>
   );
 }
