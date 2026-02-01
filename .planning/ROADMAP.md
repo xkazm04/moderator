@@ -29,11 +29,12 @@ This roadmap delivers an AI-moderated conversation platform in 7 phases. The cri
   2. Center panel displays a moderator silhouette that is clearly non-human
   3. SSE endpoint streams messages from LangGraph to the frontend
   4. LangGraph orchestrator initializes with supervisor pattern and basic state schema
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
+- [ ] 01-01-PLAN.md — Project setup with Next.js + Tailwind + LangGraph supervisor skeleton
+- [ ] 01-02-PLAN.md — Three-panel UI layout with moderator silhouette
+- [ ] 01-03-PLAN.md — SSE streaming endpoint connecting LangGraph to frontend
 
 ### Phase 2: Supervisor & Real-Time
 **Goal**: Two users can join slots, exchange text messages in real-time, with moderator aware of conversation
@@ -135,7 +136,7 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Core Infrastructure | 0/2 | Not started | - |
+| 1. Core Infrastructure | 0/3 | Planned | - |
 | 2. Supervisor & Real-Time | 0/2 | Not started | - |
 | 3. Conversation Flow | 0/2 | Not started | - |
 | 4. Intervention System | 0/2 | Not started | - |
