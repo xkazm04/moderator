@@ -1,28 +1,81 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 
-interface SSEChunk {
-  type: "connected" | "chunk" | "done" | "error";
-  content?: unknown;
-  error?: string;
+export interface Message {
+  id: string;
+  content: string;
+  side: "left" | "right" | null;
+  timestamp: number;
+  type: "human" | "ai";
 }
 
-export function useSSE() {
+export interface UseSSEOptions {
+  sessionId: string | null;
+  userId: string | null;
+  side: "left" | "right" | null;
+}
+
+interface UseSSEReturn {
+  messages: Message[];
+  isStreaming: boolean;
+  error: string | null;
+  sendMessage: (content: string) => Promise<void>;
+  loadHistory: () => Promise<void>;
+}
+
+export function useSSE(options: UseSSEOptions): UseSSEReturn {
+  const { sessionId, userId, side } = options;
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [chunks, setChunks] = useState<SSEChunk[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const stream = useCallback(async (message: string, threadId: string) => {
+  // Track if we've loaded history to avoid duplicate loads
+  const historyLoaded = useRef(false);
+
+  const loadHistory = useCallback(async (): Promise<void> => {
+    if (!sessionId) return;
+
+    try {
+      const response = await fetch(`/api/messages?sessionId=${encodeURIComponent(sessionId)}`);
+
+      if (!response.ok) {
+        throw new Error(`Failed to load history: ${response.status}`);
+      }
+
+      const data = await response.json();
+      setMessages(data.messages || []);
+      historyLoaded.current = true;
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to load history";
+      setError(errorMessage);
+    }
+  }, [sessionId]);
+
+  const sendMessage = useCallback(async (content: string): Promise<void> => {
+    if (!sessionId || !userId || !side) {
+      setError("Session context not available");
+      return;
+    }
+
     setIsStreaming(true);
-    setChunks([]);
     setError(null);
+
+    // Add human message immediately (optimistic update)
+    const humanMessage: Message = {
+      id: crypto.randomUUID(),
+      content,
+      side,
+      timestamp: Date.now(),
+      type: "human",
+    };
+    setMessages((prev) => [...prev, humanMessage]);
 
     try {
       const response = await fetch("/api/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, threadId }),
+        body: JSON.stringify({ message: content, sessionId, userId, side }),
       });
 
       if (!response.ok) {
@@ -38,6 +91,7 @@ export function useSSE() {
         .getReader();
 
       let buffer = "";
+      let aiContent = "";
 
       while (true) {
         const { value, done } = await reader.read();
@@ -52,8 +106,40 @@ export function useSSE() {
             const data = line.slice(6).trim();
             if (data) {
               try {
-                const parsed = JSON.parse(data) as SSEChunk;
-                setChunks((prev) => [...prev, parsed]);
+                const parsed = JSON.parse(data);
+
+                if (parsed.type === "chunk" && parsed.content) {
+                  // LangGraph streamMode: "messages" returns [message, metadata] tuples
+                  // The message is the first element, content is in message.content
+                  const chunk = parsed.content;
+                  if (Array.isArray(chunk) && chunk.length >= 1) {
+                    const messageObj = chunk[0];
+                    // Only process AI messages (not human echoes)
+                    if (messageObj?.content && messageObj?._getType?.() !== "human") {
+                      aiContent += messageObj.content;
+                    } else if (messageObj?.content && typeof messageObj?.kwargs?.content === "string") {
+                      // Fallback: check serialized form
+                      aiContent += messageObj.kwargs.content;
+                    } else if (typeof messageObj?.content === "string" && !messageObj?.additional_kwargs?.userId) {
+                      // Content without user metadata = AI message
+                      aiContent += messageObj.content;
+                    }
+                  }
+                }
+
+                if (parsed.type === "done") {
+                  // Add complete AI message
+                  if (aiContent.trim()) {
+                    const aiMessage: Message = {
+                      id: crypto.randomUUID(),
+                      content: aiContent,
+                      side: null, // AI messages have no side
+                      timestamp: Date.now(),
+                      type: "ai",
+                    };
+                    setMessages((prev) => [...prev, aiMessage]);
+                  }
+                }
 
                 if (parsed.type === "error") {
                   setError(parsed.error || "Unknown error");
@@ -71,12 +157,7 @@ export function useSSE() {
     } finally {
       setIsStreaming(false);
     }
-  }, []);
+  }, [sessionId, userId, side]);
 
-  const reset = useCallback(() => {
-    setChunks([]);
-    setError(null);
-  }, []);
-
-  return { stream, chunks, isStreaming, error, reset };
+  return { messages, isStreaming, error, sendMessage, loadHistory };
 }
