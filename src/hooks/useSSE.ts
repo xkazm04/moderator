@@ -21,6 +21,8 @@ interface UseSSEReturn {
   messages: Message[];
   isStreaming: boolean;
   error: string | null;
+  isMuted: boolean;
+  muteReason: string | null;
   sendMessage: (content: string) => Promise<void>;
   loadHistory: () => Promise<void>;
   loadIntroduction: () => Promise<void>;
@@ -31,6 +33,8 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
+  const [muteReason, setMuteReason] = useState<string | null>(null);
 
   // Track if we've loaded history to avoid duplicate loads
   const historyLoaded = useRef(false);
@@ -83,6 +87,12 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
       });
 
       if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        if (errorData.code === "USER_MUTED") {
+          setIsMuted(true);
+          setMuteReason("You are currently muted");
+          throw new Error("You are muted and cannot send messages");
+        }
         throw new Error(`HTTP error: ${response.status}`);
       }
 
@@ -142,6 +152,29 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
                     moderatorType: parsed.moderatorType as "intervention" | "guidance",
                   };
                   setMessages((prev) => [...prev, moderatorMessage]);
+                }
+
+                // Handle mute state change events
+                if (parsed.type === "mute_state_change") {
+                  if (parsed.targetUserId === userId) {
+                    setIsMuted(parsed.muted);
+                    setMuteReason(parsed.muted ? parsed.reason : null);
+                  }
+                  // Add mute notification to messages for visibility
+                  // Only add message if this user is the target
+                  if (parsed.targetUserId === userId) {
+                    const muteMessage: Message = {
+                      id: crypto.randomUUID(),
+                      content: parsed.muted
+                        ? `You have been muted: ${parsed.reason}`
+                        : "You have been unmuted. You may resume participating.",
+                      side: null,
+                      timestamp: parsed.timestamp,
+                      type: "ai",
+                      moderatorType: "intervention",
+                    };
+                    setMessages((prev) => [...prev, muteMessage]);
+                  }
                 }
 
                 if (parsed.type === "done") {
@@ -223,5 +256,5 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
     }
   }, [sessionId]);
 
-  return { messages, isStreaming, error, sendMessage, loadHistory, loadIntroduction };
+  return { messages, isStreaming, error, isMuted, muteReason, sendMessage, loadHistory, loadIntroduction };
 }
