@@ -27,4 +27,10 @@ export interface Session {
     left: SessionSlot | null;
     right: SessionSlot | null;
   };
+  /** Discussion topics for this session */
+  topics?: string[];
+  /** Generated moderator introduction text */
+  introduction?: string;
+  /** Timestamp when session became active */
+  startedAt?: number;
 }

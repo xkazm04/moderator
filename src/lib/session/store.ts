@@ -1,4 +1,5 @@
 import type { Session, SessionSlot, SessionPhase } from "./types";
+import { generateModeratorIntroduction } from "../langgraph/moderatorAgent";
 
 /**
  * In-memory session storage with slot management.
@@ -111,9 +112,33 @@ export class SessionStore {
       session.slots.right?.confirmed === true
     ) {
       session.phase = "active";
+      session.startedAt = Date.now();
+
+      // Trigger async introduction generation (does not block return)
+      void this.generateAndStoreIntroduction(sessionId, session.topics || []);
     }
 
     return { success: true, phase: session.phase };
+  }
+
+  /**
+   * Generate moderator introduction and store it in the session.
+   * Called asynchronously when session becomes active.
+   * @private
+   */
+  private async generateAndStoreIntroduction(
+    sessionId: string,
+    topics: string[]
+  ): Promise<void> {
+    try {
+      const introduction = await generateModeratorIntroduction(sessionId, topics);
+      const session = this.sessions.get(sessionId);
+      if (session) {
+        session.introduction = introduction;
+      }
+    } catch (error) {
+      console.error(`Failed to generate introduction for session ${sessionId}:`, error);
+    }
   }
 
   /**
@@ -133,6 +158,29 @@ export class SessionStore {
    */
   delete(sessionId: string): boolean {
     return this.sessions.delete(sessionId);
+  }
+
+  /**
+   * Get the moderator introduction for a session.
+   * Returns undefined if introduction not yet generated or session not found.
+   */
+  getIntroduction(sessionId: string): string | undefined {
+    const session = this.sessions.get(sessionId);
+    return session?.introduction;
+  }
+
+  /**
+   * Set discussion topics for a session.
+   * Topics are used when generating the moderator introduction.
+   * @returns false if session not found
+   */
+  setTopics(sessionId: string, topics: string[]): boolean {
+    const session = this.sessions.get(sessionId);
+    if (!session) {
+      return false;
+    }
+    session.topics = topics;
+    return true;
   }
 }
 
