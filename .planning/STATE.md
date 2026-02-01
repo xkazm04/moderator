@@ -5,24 +5,24 @@
 See: .planning/PROJECT.md (updated 2026-02-01)
 
 **Core value:** Keep conversations honest, factual, and focused on solutions rather than empty words — with an AI moderator that has real-time research capabilities and can enforce civility.
-**Current focus:** Phase 7 - Prep Phase & Testing - COMPLETE
+**Current focus:** Phase 5 - Fact-Checking - COMPLETE
 
 ## Current Position
 
-Phase: 7 of 7 (Prep Phase & Testing) - COMPLETE
+Phase: 5 of 7 (Fact-Checking) - COMPLETE
 Plan: 3 of 3 in current phase
-Status: Phase 7 complete
-Last activity: 2026-02-01 - Completed all Phase 7 plans
+Status: Phase 5 complete
+Last activity: 2026-02-01 - Completed all Phase 5 plans (3/3)
 
-Progress: [██████████] 100% (Phase 7)
-Overall: [██████████] 100% (7/7 phases)
+Progress: [██████████] 100% (Phase 5)
+Overall: [████████░░] 71% (5/7 phases)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 19
-- Average duration: 2.8 min
-- Total execution time: 52 min
+- Total plans completed: 16
+- Average duration: 2.9 min
+- Total execution time: 47 min
 
 **By Phase:**
 
@@ -32,12 +32,12 @@ Overall: [██████████] 100% (7/7 phases)
 | 02-supervisor-real-time | 3 | 8 min | 2.7 min | COMPLETE |
 | 03-conversation-flow | 3 | 9 min | 3 min | COMPLETE |
 | 04-intervention-system | 4 | 9 min | 2.3 min | COMPLETE |
-| 05-fact-checking | 2 | 4 min | 2 min | COMPLETE |
-| 06-audio-integration | 1 | 3 min | 3 min | COMPLETE |
-| 07-prep-phase-testing | 3 | 10 min | 3.3 min | COMPLETE |
+| 05-fact-checking | 3 | 11 min | 3.7 min | COMPLETE |
+| 06-audio-integration | - | - | - | PENDING |
+| 07-prep-phase-testing | - | - | - | PENDING |
 
 **Recent Trend:**
-- Last 5 plans: 07-01 (3 min), 07-02 (4 min), 07-03 (3 min)
+- Last 5 plans: 05-01 (3 min), 05-02 (4 min), 05-03 (4 min)
 - Trend: Steady execution velocity
 
 *Updated after each plan completion*
@@ -75,11 +75,12 @@ Recent decisions affecting current work:
 - Send button text changes to "Muted" for clear communication
 - 60-second cooling period for automatic unmute (MUTE_COOLDOWN_MS)
 - Lazy evaluation for mute expiry (check on message attempt, not background timer)
-- Topics limited to 10 items per request
-- 15-second timeout for research (balances speed vs completeness)
-- Session transitions to active regardless of research outcome
-- Graceful degradation without TAVILY_API_KEY (skips research)
-- Preset passed via URL params for easy linking
+- Only extract high/medium confidence claims, skip low
+- @tavily/core direct API instead of @langchain/tavily
+- 3-second pause threshold for releasing fact-checks
+- 60 seconds or 5 messages expiry for pending fact-checks
+- Fire-and-forget claim processing (don't block SSE)
+- 15-second auto-hide for fact-check display
 
 ### Pending Todos
 
@@ -88,15 +89,14 @@ None yet.
 ### Blockers/Concerns
 
 - User needs to set ANTHROPIC_API_KEY in .env.local before supervisor can be invoked
-- User needs to set TAVILY_API_KEY in .env.local for topic research (system degrades gracefully without it)
-- User needs to set ELEVENLABS_API_KEY in .env.local for TTS (system degrades gracefully without it)
+- User needs to set TAVILY_API_KEY in .env.local for fact-checking (system degrades gracefully without it)
 
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Phase 7 complete (all 3 plans executed)
+Stopped at: Phase 5 complete (all 3 plans executed)
 Resume file: None
-Next step: All phases complete - ready for testing and deployment
+Next step: Phase 6 - Audio Integration
 
 ---
 *State initialized: 2026-02-01*
