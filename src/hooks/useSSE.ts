@@ -11,14 +11,26 @@ export interface Message {
   moderatorType?: "introduction" | "guidance" | "intervention";
 }
 
+export interface FactCheck {
+  id: string;
+  claim: string;
+  verdict: "supported" | "refuted" | "inconclusive";
+  summary: string;
+  sources: Array<{ title: string; url: string }>;
+  timestamp: number;
+}
+
 export interface UseSSEOptions {
   sessionId: string | null;
   userId: string | null;
   side: "left" | "right" | null;
+  /** Callback when moderator message arrives (for audio playback) */
+  onModeratorMessage?: (content: string, type: string) => void;
 }
 
 interface UseSSEReturn {
   messages: Message[];
+  factChecks: FactCheck[];
   isStreaming: boolean;
   error: string | null;
   isMuted: boolean;
@@ -29,12 +41,16 @@ interface UseSSEReturn {
 }
 
 export function useSSE(options: UseSSEOptions): UseSSEReturn {
-  const { sessionId, userId, side } = options;
+  const { sessionId, userId, side, onModeratorMessage } = options;
   const [messages, setMessages] = useState<Message[]>([]);
+  const [factChecks, setFactChecks] = useState<FactCheck[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [muteReason, setMuteReason] = useState<string | null>(null);
+
+  // Auto-clear timeout for fact-checks (30 seconds)
+  const FACT_CHECK_DISPLAY_MS = 30000;
 
   // Track if we've loaded history to avoid duplicate loads
   const historyLoaded = useRef(false);
@@ -152,6 +168,28 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
                     moderatorType: parsed.moderatorType as "intervention" | "guidance",
                   };
                   setMessages((prev) => [...prev, moderatorMessage]);
+
+                  // Trigger audio callback for moderator speech
+                  onModeratorMessage?.(parsed.content, parsed.moderatorType);
+                }
+
+                // Handle fact-check events
+                if (parsed.type === "fact_check") {
+                  const newFactCheck: FactCheck = {
+                    id: crypto.randomUUID(),
+                    claim: parsed.claim,
+                    verdict: parsed.verdict,
+                    summary: parsed.summary,
+                    sources: parsed.sources,
+                    timestamp: parsed.timestamp,
+                  };
+                  // Add new fact-check and filter out old ones (>30 seconds)
+                  setFactChecks((prev) => [
+                    ...prev.filter(
+                      (fc) => Date.now() - fc.timestamp < FACT_CHECK_DISPLAY_MS
+                    ),
+                    newFactCheck,
+                  ]);
                 }
 
                 // Handle mute state change events
@@ -207,7 +245,7 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
     } finally {
       setIsStreaming(false);
     }
-  }, [sessionId, userId, side]);
+  }, [sessionId, userId, side, onModeratorMessage]);
 
   /**
    * Load moderator introduction from session API.
@@ -245,6 +283,9 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
             moderatorType: "introduction",
           };
 
+          // Trigger audio callback for introduction
+          onModeratorMessage?.(data.introduction, "introduction");
+
           return [introMessage, ...prev];
         });
 
@@ -256,5 +297,5 @@ export function useSSE(options: UseSSEOptions): UseSSEReturn {
     }
   }, [sessionId]);
 
-  return { messages, isStreaming, error, isMuted, muteReason, sendMessage, loadHistory, loadIntroduction };
+  return { messages, factChecks, isStreaming, error, isMuted, muteReason, sendMessage, loadHistory, loadIntroduction };
 }
