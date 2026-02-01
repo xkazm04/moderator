@@ -57,6 +57,7 @@ export class SessionStore {
       userId,
       joinedAt: Date.now(),
       confirmed: false,
+      muted: false,
     };
 
     session.slots[slot] = newSlot;
@@ -181,6 +182,72 @@ export class SessionStore {
     }
     session.topics = topics;
     return true;
+  }
+
+  /**
+   * Set the mute state for a user in a session.
+   * Used by the intervention system when the moderator mutes/unmutes a user.
+   * @param sessionId - The session ID
+   * @param userId - The user to mute/unmute
+   * @param muted - Whether to mute (true) or unmute (false)
+   * @param reason - Optional reason for muting (ignored when unmuting)
+   * @returns true on success, false if session or user not found
+   */
+  setMuteState(
+    sessionId: string,
+    userId: string,
+    muted: boolean,
+    reason?: string
+  ): boolean {
+    const session = this.sessions.get(sessionId);
+    if (!session) {
+      return false;
+    }
+
+    // Find which slot the user is in
+    let userSlot: SessionSlot | null = null;
+    if (session.slots.left?.userId === userId) {
+      userSlot = session.slots.left;
+    } else if (session.slots.right?.userId === userId) {
+      userSlot = session.slots.right;
+    }
+
+    if (!userSlot) {
+      return false;
+    }
+
+    userSlot.muted = muted;
+    if (muted) {
+      userSlot.mutedAt = Date.now();
+      userSlot.mutedReason = reason;
+    } else {
+      userSlot.mutedAt = undefined;
+      userSlot.mutedReason = undefined;
+    }
+
+    return true;
+  }
+
+  /**
+   * Check if a user is currently muted in a session.
+   * @param sessionId - The session ID
+   * @param userId - The user to check
+   * @returns true if muted, false if not muted or user/session not found
+   */
+  isMuted(sessionId: string, userId: string): boolean {
+    const session = this.sessions.get(sessionId);
+    if (!session) {
+      return false;
+    }
+
+    // Find which slot the user is in
+    if (session.slots.left?.userId === userId) {
+      return session.slots.left.muted || false;
+    } else if (session.slots.right?.userId === userId) {
+      return session.slots.right.muted || false;
+    }
+
+    return false;
   }
 }
 
