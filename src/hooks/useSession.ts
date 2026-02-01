@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 
 export interface SessionState {
   id: string;
-  phase: "waiting" | "confirming" | "active" | "ended";
+  phase: "waiting" | "confirming" | "prep" | "active" | "ended";
   slots: {
     left: { occupied: boolean; confirmed: boolean } | null;
     right: { occupied: boolean; confirmed: boolean } | null;
@@ -17,6 +17,7 @@ interface UseSessionReturn {
   error: string | null;
   joinSlot: (slot: "left" | "right", userId: string) => Promise<boolean>;
   confirmPresence: (userId: string) => Promise<boolean>;
+  setTopics: (userId: string, topics: string[]) => Promise<boolean>;
   refresh: () => Promise<void>;
 }
 
@@ -160,6 +161,29 @@ export function useSession(
     [sessionId, refresh]
   );
 
+  const setTopics = useCallback(
+    async (userId: string, topics: string[]): Promise<boolean> => {
+      if (!sessionId) return false;
+
+      try {
+        const response = await fetch("/api/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "setTopics",
+            sessionId,
+            userId,
+            topics,
+          }),
+        });
+        return response.ok;
+      } catch {
+        return false;
+      }
+    },
+    [sessionId]
+  );
+
   // Fetch session on mount and when sessionId changes
   useEffect(() => {
     if (sessionId !== currentSessionId.current) {
@@ -173,7 +197,7 @@ export function useSession(
     }
   }, [sessionId, refresh]);
 
-  // Poll while phase is not "active"
+  // Poll while phase is not "active" (keep polling during prep to detect transition)
   useEffect(() => {
     if (!sessionId || !session) return;
 
@@ -182,9 +206,10 @@ export function useSession(
       return;
     }
 
+    // Keep polling during prep phase to detect transition to active
     const intervalId = setInterval(() => {
       refresh();
-    }, pollingInterval);
+    }, session.phase === "prep" ? 1000 : pollingInterval); // Faster polling during prep
 
     return () => clearInterval(intervalId);
   }, [sessionId, session?.phase, pollingInterval, refresh]);
@@ -195,6 +220,7 @@ export function useSession(
     error,
     joinSlot,
     confirmPresence,
+    setTopics,
     refresh,
   };
 }
