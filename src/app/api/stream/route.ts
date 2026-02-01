@@ -1,7 +1,9 @@
 import { supervisorGraph } from "@/lib/langgraph/supervisor";
 import { sessionStore } from "@/lib/session/store";
-import { HumanMessage } from "@langchain/core/messages";
+import { HumanMessage, BaseMessage } from "@langchain/core/messages";
 import { z } from "zod";
+import { detectHeatedExchange } from "@/lib/langgraph/conversationMetrics";
+import { evaluateConversation } from "@/lib/langgraph/moderatorAgent";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,6 +14,48 @@ const streamRequestSchema = z.object({
   userId: z.string().min(1),
   side: z.enum(["left", "right"]),
 });
+
+// Track last guidance turn per session to avoid over-moderation
+const lastGuidanceTurn: Map<string, number> = new Map();
+
+// Guidance interval: evaluate every 4-6 exchanges (use 5 as midpoint)
+const GUIDANCE_INTERVAL = 5;
+
+/**
+ * Send a moderator message event to the stream
+ */
+function sendModeratorMessage(
+  controller: ReadableStreamDefaultController,
+  encoder: TextEncoder,
+  moderatorType: "intervention" | "guidance",
+  content: string
+) {
+  const data = {
+    type: "moderator",
+    moderatorType,
+    content,
+  };
+  controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+}
+
+/**
+ * Get current message history from LangGraph state
+ */
+async function getMessageHistory(sessionId: string): Promise<BaseMessage[]> {
+  try {
+    const state = await supervisorGraph.getState({ configurable: { thread_id: sessionId } });
+    return (state.values?.messages as BaseMessage[]) || [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Count user turns (messages with side metadata)
+ */
+function countUserTurns(messages: BaseMessage[]): number {
+  return messages.filter((msg) => msg.additional_kwargs?.side).length;
+}
 
 export async function POST(request: Request) {
   // Parse and validate request body
@@ -82,6 +126,42 @@ export async function POST(request: Request) {
           controller.enqueue(
             encoder.encode(`data: ${JSON.stringify(data)}\n\n`)
           );
+        }
+
+        // After supervisor response, evaluate conversation for moderator intervention
+        // Get current message history including the new message
+        const messages = await getMessageHistory(sessionId);
+        const turnCount = countUserTurns(messages);
+
+        // 1. Check for heated exchange (fast path with velocity pre-filter)
+        const heatedResult = await detectHeatedExchange(messages, turnCount);
+        if (heatedResult.isHeated && heatedResult.interventionMessage) {
+          sendModeratorMessage(
+            controller,
+            encoder,
+            "intervention",
+            heatedResult.interventionMessage
+          );
+        }
+
+        // 2. Check for contextual guidance (every GUIDANCE_INTERVAL turns)
+        // Only if no intervention was sent (avoid double-moderating)
+        if (!heatedResult.isHeated) {
+          const lastTurn = lastGuidanceTurn.get(sessionId) || 0;
+          if (turnCount - lastTurn >= GUIDANCE_INTERVAL && turnCount >= GUIDANCE_INTERVAL) {
+            // Time for periodic content evaluation
+            const evaluation = await evaluateConversation(messages, turnCount);
+            if (evaluation.shouldIntervene && evaluation.message) {
+              sendModeratorMessage(
+                controller,
+                encoder,
+                "guidance",
+                evaluation.message
+              );
+            }
+            // Update last guidance turn regardless of whether we intervened
+            lastGuidanceTurn.set(sessionId, turnCount);
+          }
         }
 
         // Send completion event
