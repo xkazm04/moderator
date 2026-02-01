@@ -32,7 +32,7 @@ export function UserPanel({
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Use SSE hook for messaging (only active for current user's slot)
-  const { messages, isStreaming, error, sendMessage, loadHistory } = useSSE({
+  const { messages, isStreaming, error, isMuted, muteReason, sendMessage, loadHistory } = useSSE({
     sessionId: isCurrentUserSlot ? sessionId : null,
     userId: isCurrentUserSlot ? currentUserId : null,
     side: isCurrentUserSlot ? side : null,
@@ -217,6 +217,25 @@ export function UserPanel({
               </div>
             )}
 
+            {/* Mute banner - persistent indicator */}
+            {isMuted && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mx-2 mb-2 px-3 py-2 bg-red-500/10 border border-red-500/20 rounded-lg"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                  <span className="text-sm text-red-400 font-medium">
+                    You have been muted
+                  </span>
+                </div>
+                {muteReason && (
+                  <p className="text-xs text-red-400/70 mt-1 ml-4">{muteReason}</p>
+                )}
+              </motion.div>
+            )}
+
             {/* Input area */}
             <div className="flex gap-2 p-2 border-t border-border-primary">
               <input
@@ -224,22 +243,24 @@ export function UserPanel({
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Type a message..."
-                disabled={isStreaming}
+                placeholder={isMuted ? "You are muted" : "Type a message..."}
+                disabled={isStreaming || isMuted}
                 className={`flex-1 px-3 py-2 bg-surface-secondary border border-border-primary rounded-lg
                           text-text-primary placeholder:text-text-muted
                           focus:outline-none focus:ring-2 ${accentRing} focus:border-transparent
-                          disabled:opacity-50 transition-colors duration-200`}
+                          disabled:opacity-50 disabled:cursor-not-allowed
+                          ${isMuted ? "bg-red-500/5 border-red-500/20" : ""}
+                          transition-colors duration-200`}
               />
               <motion.button
                 onClick={handleSend}
-                disabled={isStreaming || !inputValue.trim()}
-                whileHover={!isStreaming && inputValue.trim() ? { scale: 1.02 } : {}}
-                whileTap={!isStreaming && inputValue.trim() ? { scale: 0.98 } : {}}
+                disabled={isStreaming || !inputValue.trim() || isMuted}
+                whileHover={!isStreaming && inputValue.trim() && !isMuted ? { scale: 1.02 } : {}}
+                whileTap={!isStreaming && inputValue.trim() && !isMuted ? { scale: 0.98 } : {}}
                 className={`px-4 py-2 rounded-lg text-white font-medium ${accentButton}
                           disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
               >
-                {isStreaming ? (
+                {isMuted ? "Muted" : isStreaming ? (
                   <span className="flex items-center gap-1">
                     <span className="w-1 h-1 rounded-full bg-current animate-dot-bounce-1" />
                     <span className="w-1 h-1 rounded-full bg-current animate-dot-bounce-2" />
