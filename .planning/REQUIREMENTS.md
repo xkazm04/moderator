@@ -20,18 +20,18 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **FLOW-02**: User can enter bullet-point topics before confirming presence
 - [ ] **FLOW-03**: Research agents gather web information on submitted topics during prep phase
 - [x] **FLOW-04**: Both users confirm presence via button click to start session
-- [ ] **FLOW-05**: AI moderator introduces itself when session starts
+- [x] **FLOW-05**: AI moderator introduces itself when session starts
 - [x] **FLOW-06**: Text-based messaging between participants (simulates audio)
-- [ ] **FLOW-07**: AI moderator actively guides conversation based on submitted topics
+- [x] **FLOW-07**: AI moderator actively guides conversation based on submitted topics
 - [x] **FLOW-08**: Conversation memory maintained throughout session
 
 ### Moderation & Intervention
 
-- [ ] **MOD-01**: Moderator can mute users (disable text input) when intervention needed
-- [ ] **MOD-02**: Moderator can unmute users to restore conversation flow
-- [ ] **MOD-03**: Chaos/escalation detection identifies heated exchanges
-- [ ] **MOD-04**: Intelligent intervention timing (AI decides WHEN to intervene)
-- [ ] **MOD-05**: Confidence thresholds with graduated response (passive observation → verbal warning → active intervention → mute)
+- [x] **MOD-01**: Moderator can mute users (disable text input) when intervention needed
+- [x] **MOD-02**: Moderator can unmute users to restore conversation flow
+- [x] **MOD-03**: Chaos/escalation detection identifies heated exchanges
+- [x] **MOD-04**: Intelligent intervention timing (AI decides WHEN to intervene)
+- [x] **MOD-05**: Confidence thresholds with graduated response (passive observation → verbal warning → active intervention → mute)
 
 ### Fact-Checking
 
@@ -48,7 +48,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### UI & Experience
 
 - [x] **UI-01**: Three-panel layout (User A left | Moderator silhouette center | User B right)
-- [ ] **UI-02**: Clear visual indicators for mute state
+- [x] **UI-02**: Clear visual indicators for mute state
 - [x] **UI-03**: Moderator represented by silhouette (distinct non-human presence)
 - [x] **UI-04**: "Simulate political debate" test button for development
 - [x] **UI-05**: Dynamic, clean, responsive interface
@@ -112,15 +112,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FLOW-02 | Phase 7 | Pending |
 | FLOW-03 | Phase 7 | Pending |
 | FLOW-04 | Phase 2 | DONE |
-| FLOW-05 | Phase 3 | Pending |
+| FLOW-05 | Phase 3 | DONE |
 | FLOW-06 | Phase 2 | DONE |
-| FLOW-07 | Phase 3 | Pending |
+| FLOW-07 | Phase 3 | DONE |
 | FLOW-08 | Phase 2 | DONE |
-| MOD-01 | Phase 4 | Pending |
-| MOD-02 | Phase 4 | Pending |
-| MOD-03 | Phase 3 | Pending |
-| MOD-04 | Phase 4 | Pending |
-| MOD-05 | Phase 4 | Pending |
+| MOD-01 | Phase 4 | DONE |
+| MOD-02 | Phase 4 | DONE |
+| MOD-03 | Phase 3 | DONE |
+| MOD-04 | Phase 4 | DONE |
+| MOD-05 | Phase 4 | DONE |
 | FACT-01 | Phase 5 | Pending |
 | FACT-02 | Phase 5 | Pending |
 | FACT-03 | Phase 5 | Pending |
@@ -128,7 +128,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUDIO-02 | Phase 6 | Pending |
 | AUDIO-03 | Phase 6 | Pending |
 | UI-01 | Phase 1 | DONE |
-| UI-02 | Phase 4 | Pending |
+| UI-02 | Phase 4 | DONE |
 | UI-03 | Phase 1 | DONE |
 | UI-04 | Phase 7 | DONE |
 | UI-05 | Phase 1 | DONE |
@@ -140,4 +140,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2025-01-31*
-*Last updated: 2026-02-01 after implementation audit*
+*Last updated: 2026-02-01 (Phase 4 complete)*
