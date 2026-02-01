@@ -3,7 +3,8 @@ import { sessionStore } from "@/lib/session/store";
 import { HumanMessage, BaseMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { detectHeatedExchange } from "@/lib/langgraph/conversationMetrics";
-import { evaluateConversation } from "@/lib/langgraph/moderatorAgent";
+import { evaluateConversation, selectInterventionLevel } from "@/lib/langgraph/moderatorAgent";
+import { recordMute } from "@/lib/langgraph/interventionHistory";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,6 +21,28 @@ const lastGuidanceTurn: Map<string, number> = new Map();
 
 // Guidance interval: evaluate every 4-6 exchanges (use 5 as midpoint)
 const GUIDANCE_INTERVAL = 5;
+
+/**
+ * Send mute state change event to all session participants
+ */
+function sendMuteStateEvent(
+  controller: ReadableStreamDefaultController,
+  encoder: TextEncoder,
+  targetUserId: string,
+  targetSide: "left" | "right",
+  muted: boolean,
+  reason: string
+) {
+  const data = {
+    type: "mute_state_change",
+    targetUserId,
+    targetSide,
+    muted,
+    reason,
+    timestamp: Date.now(),
+  };
+  controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+}
 
 /**
  * Send a moderator message event to the stream
@@ -87,6 +110,14 @@ export async function POST(request: Request) {
     return Response.json({ error: "User not in session" }, { status: 403 });
   }
 
+  // Check if user is muted before processing message
+  if (sessionStore.isMuted(sessionId, userId)) {
+    return Response.json(
+      { error: "You are currently muted", code: "USER_MUTED" },
+      { status: 403 }
+    );
+  }
+
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
@@ -135,29 +166,51 @@ export async function POST(request: Request) {
 
         // 1. Check for heated exchange (fast path with velocity pre-filter)
         const heatedResult = await detectHeatedExchange(messages, turnCount);
-        if (heatedResult.isHeated && heatedResult.interventionMessage) {
-          sendModeratorMessage(
+
+        // 2. Use graduated intervention selection
+        const intervention = selectInterventionLevel(
+          sessionId,
+          { shouldIntervene: heatedResult.isHeated, message: heatedResult.interventionMessage },
+          heatedResult.isHeated, // rapidExchange
+          userId,                // current user as potential aggressor
+          side                   // current user's side
+        );
+
+        // 3. Act based on intervention level
+        if (intervention.level === "mute" && intervention.targetUserId && intervention.targetSide) {
+          // Apply mute in session store
+          sessionStore.setMuteState(sessionId, intervention.targetUserId, true, intervention.reason);
+          recordMute(sessionId, intervention.targetUserId);
+
+          // Send mute event to client
+          sendMuteStateEvent(
             controller,
             encoder,
-            "intervention",
-            heatedResult.interventionMessage
+            intervention.targetUserId,
+            intervention.targetSide,
+            true,
+            intervention.reason
           );
+
+          // Also send intervention message
+          if (intervention.message) {
+            sendModeratorMessage(controller, encoder, "intervention", intervention.message);
+          }
+        } else if (intervention.level === "active_intervention" && intervention.message) {
+          sendModeratorMessage(controller, encoder, "intervention", intervention.message);
+        } else if (intervention.level === "verbal_warning" && intervention.message) {
+          sendModeratorMessage(controller, encoder, "guidance", intervention.message);
         }
 
-        // 2. Check for contextual guidance (every GUIDANCE_INTERVAL turns)
-        // Only if no intervention was sent (avoid double-moderating)
-        if (!heatedResult.isHeated) {
+        // 4. Check for contextual guidance (every GUIDANCE_INTERVAL turns)
+        // Only if passive observation (avoid double-moderating)
+        if (intervention.level === "passive_observation") {
           const lastTurn = lastGuidanceTurn.get(sessionId) || 0;
           if (turnCount - lastTurn >= GUIDANCE_INTERVAL && turnCount >= GUIDANCE_INTERVAL) {
             // Time for periodic content evaluation
             const evaluation = await evaluateConversation(messages, turnCount);
             if (evaluation.shouldIntervene && evaluation.message) {
-              sendModeratorMessage(
-                controller,
-                encoder,
-                "guidance",
-                evaluation.message
-              );
+              sendModeratorMessage(controller, encoder, "guidance", evaluation.message);
             }
             // Update last guidance turn regardless of whether we intervened
             lastGuidanceTurn.set(sessionId, turnCount);
