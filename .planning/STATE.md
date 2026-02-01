@@ -10,19 +10,19 @@ See: .planning/PROJECT.md (updated 2026-02-01)
 ## Current Position
 
 Phase: 4 of 7 (Intervention System)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-02-01 - Completed 04-01-PLAN.md (mute state management)
+Last activity: 2026-02-01 - Completed 04-02-PLAN.md (graduated intervention logic)
 
-Progress: [███░░░░░░░] 33% (Phase 4)
-Overall: [████░░░░░░] 48% (3.3/7 phases)
+Progress: [██████░░░░] 67% (Phase 4)
+Overall: [█████░░░░░] 52% (3.7/7 phases)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
-- Average duration: 3.1 min
-- Total execution time: 31 min
+- Total plans completed: 11
+- Average duration: 3.0 min
+- Total execution time: 33 min
 
 **By Phase:**
 
@@ -31,10 +31,10 @@ Overall: [████░░░░░░] 48% (3.3/7 phases)
 | 01-core-infrastructure | 3 | 12 min | 4 min | COMPLETE |
 | 02-supervisor-real-time | 3 | 8 min | 2.7 min | COMPLETE |
 | 03-conversation-flow | 3 | 9 min | 3 min | COMPLETE |
-| 04-intervention-system | 1 | 2 min | 2 min | IN PROGRESS |
+| 04-intervention-system | 2 | 4 min | 2 min | IN PROGRESS |
 
 **Recent Trend:**
-- Last 5 plans: 03-01 (2 min), 03-02 (4 min), 03-03 (3 min), 04-01 (2 min)
+- Last 5 plans: 03-02 (4 min), 03-03 (3 min), 04-01 (2 min), 04-02 (2 min)
 - Trend: Steady execution velocity
 
 *Updated after each plan completion*
@@ -65,6 +65,8 @@ Recent decisions affecting current work:
 - 10-second auto-hide for intervention/guidance messages
 - Mute state stored directly on SessionSlot rather than separate structure
 - mutedAt and mutedReason cleared on unmute (not preserved for history)
+- Warning threshold of 2 before mute allowed (graduated escalation)
+- Mute requires both warning threshold AND rapid exchange (prevents over-moderation)
 
 ### Pending Todos
 
@@ -77,9 +79,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 04-01-PLAN.md (mute state management)
+Stopped at: Completed 04-02-PLAN.md (graduated intervention logic)
 Resume file: None
-Next step: Execute 04-02-PLAN.md (message blocking when muted)
+Next step: Execute 04-03-PLAN.md (integration with conversation flow)
 
 ---
 *State initialized: 2026-02-01*
