@@ -4,7 +4,7 @@ import { HumanMessage, BaseMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { detectHeatedExchange } from "@/lib/langgraph/conversationMetrics";
 import { evaluateConversation, selectInterventionLevel } from "@/lib/langgraph/moderatorAgent";
-import { recordMute } from "@/lib/langgraph/interventionHistory";
+import { recordMute, recordUnmute } from "@/lib/langgraph/interventionHistory";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -110,7 +110,18 @@ export async function POST(request: Request) {
     return Response.json({ error: "User not in session" }, { status: 403 });
   }
 
+  // Check for expired mute and auto-unmute if cooling period has passed
+  let autoUnmuted: { side: "left" | "right" } | null = null;
+  const muteCheck = sessionStore.checkAndClearExpiredMute(sessionId, userId);
+  if (muteCheck.wasExpired && muteCheck.side) {
+    // Record unmute in intervention history
+    recordUnmute(sessionId, userId);
+    // Store for SSE notification inside stream
+    autoUnmuted = { side: muteCheck.side };
+  }
+
   // Check if user is muted before processing message
+  // Note: If mute was just auto-cleared above, this will return false
   if (sessionStore.isMuted(sessionId, userId)) {
     return Response.json(
       { error: "You are currently muted", code: "USER_MUTED" },
@@ -127,6 +138,18 @@ export async function POST(request: Request) {
         controller.enqueue(
           encoder.encode(`data: ${JSON.stringify({ type: "connected" })}\n\n`)
         );
+
+        // If user was auto-unmuted, send mute state change event
+        if (autoUnmuted) {
+          sendMuteStateEvent(
+            controller,
+            encoder,
+            userId,
+            autoUnmuted.side,
+            false,
+            "Cooling period has ended. You may resume messaging."
+          );
+        }
 
         // Stream from LangGraph supervisor with user metadata
         const streamResult = await supervisorGraph.stream(
