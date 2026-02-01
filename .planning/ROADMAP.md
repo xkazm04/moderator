@@ -46,11 +46,12 @@ Plans:
   3. Text messages sent by one user appear in real-time for the other user
   4. Conversation history persists throughout the session (messages don't disappear on refresh)
   5. Supervisor receives all messages and maintains conversation state
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md — Session store, API endpoint, and useSession hook for slot management
+- [ ] 02-02-PLAN.md — Extended streaming API with session validation and message history
+- [ ] 02-03-PLAN.md — Complete chat UI with slot claiming, presence confirmation, and real-time messaging
 
 ### Phase 3: Conversation Flow
 **Goal**: AI moderator actively participates in conversation, introducing itself and guiding discussion
@@ -137,7 +138,7 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core Infrastructure | 3/3 | COMPLETE | 2026-02-01 |
-| 2. Supervisor & Real-Time | 0/2 | Not started | - |
+| 2. Supervisor & Real-Time | 0/3 | Not started | - |
 | 3. Conversation Flow | 0/2 | Not started | - |
 | 4. Intervention System | 0/2 | Not started | - |
 | 5. Fact-Checking | 0/2 | Not started | - |
@@ -146,4 +147,4 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01 (Phase 1 complete)*
+*Last updated: 2026-02-01 (Phase 2 planned)*
