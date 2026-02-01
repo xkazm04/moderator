@@ -12,7 +12,7 @@ This roadmap delivers an AI-moderated conversation platform in 7 phases. The cri
 
 - [x] **Phase 1: Core Infrastructure** - Next.js app with LangGraph orchestrator and three-panel UI shell
 - [x] **Phase 2: Supervisor & Real-Time** - Real-time message synchronization with supervisor routing
-- [ ] **Phase 3: Conversation Flow** - Moderator introduces and guides conversation with escalation detection
+- [x] **Phase 3: Conversation Flow** - Moderator introduces and guides conversation with escalation detection
 - [ ] **Phase 4: Intervention System** - Mute/unmute controls with graduated response based on confidence
 - [ ] **Phase 5: Fact-Checking** - Silent claim detection with source-attributed verification
 - [ ] **Phase 6: Audio Output** - ElevenLabs voice synthesis for moderator responses
@@ -67,7 +67,7 @@ Plans:
 Plans:
 - [x] 03-01-PLAN.md — Moderator agent module with introduction generation and conversation metrics
 - [x] 03-02-PLAN.md — Stream integration with escalation detection and UI updates
-- [ ] 03-03-PLAN.md — Wire moderator introduction and messages to ModeratorPanel (gap closure)
+- [x] 03-03-PLAN.md — Wire moderator introduction and messages to ModeratorPanel (gap closure)
 
 ### Phase 4: Intervention System
 **Goal**: Moderator can mute/unmute participants with graduated response levels based on conversation state
@@ -79,11 +79,12 @@ Plans:
   3. UI shows clear visual indicator when a user is muted
   4. Moderator chooses intervention level based on confidence (passive observation, verbal warning, active intervention, mute)
   5. Intervention timing is intelligent (moderator decides WHEN to intervene, not just IF)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
+- [ ] 04-01-PLAN.md — Mute state management in session store (types + methods)
+- [ ] 04-02-PLAN.md — Graduated intervention logic with warning tracking
+- [ ] 04-03-PLAN.md — Wire mute state to stream API, client hooks, and UI
 
 ### Phase 5: Fact-Checking
 **Goal**: Claims in conversation are silently flagged, verified via web search, and surfaced with source attribution
@@ -140,12 +141,12 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 |-------|----------------|--------|-----------|
 | 1. Core Infrastructure | 3/3 | COMPLETE | 2026-02-01 |
 | 2. Supervisor & Real-Time | 3/3 | COMPLETE | 2026-02-01 |
-| 3. Conversation Flow | 2/3 | GAP_CLOSURE | - |
-| 4. Intervention System | 0/2 | Not started | - |
+| 3. Conversation Flow | 3/3 | COMPLETE | 2026-02-01 |
+| 4. Intervention System | 0/3 | PLANNED | - |
 | 5. Fact-Checking | 0/2 | Not started | - |
 | 6. Audio Output | 0/2 | Not started | - |
 | 7. Prep Phase & Testing | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01 (Phase 3 gap closure planned)*
+*Last updated: 2026-02-01 (Phase 4 planned)*
