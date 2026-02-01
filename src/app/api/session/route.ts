@@ -68,7 +68,14 @@ const confirmSchema = z.object({
   userId: z.string().min(1),
 });
 
-const requestSchema = z.union([createSchema, joinSchema, confirmSchema]);
+const setTopicsSchema = z.object({
+  action: z.literal("setTopics"),
+  sessionId: z.string().min(1),
+  userId: z.string().min(1),
+  topics: z.array(z.string()).max(10), // Limit to 10 topics
+});
+
+const requestSchema = z.union([createSchema, joinSchema, confirmSchema, setTopicsSchema]);
 
 /**
  * POST /api/session
@@ -121,6 +128,32 @@ export async function POST(request: NextRequest) {
         );
       }
       return NextResponse.json(result);
+    }
+
+    case "setTopics": {
+      // Verify session exists
+      const session = sessionStore.get(data.sessionId);
+      if (!session) {
+        return NextResponse.json(
+          { error: "Session not found" },
+          { status: 404 }
+        );
+      }
+
+      // Verify user is in the session
+      const userInSession =
+        session.slots.left?.userId === data.userId ||
+        session.slots.right?.userId === data.userId;
+      if (!userInSession) {
+        return NextResponse.json(
+          { error: "User not in session" },
+          { status: 403 }
+        );
+      }
+
+      // Set topics
+      const success = sessionStore.setTopics(data.sessionId, data.topics);
+      return NextResponse.json({ success, topics: data.topics });
     }
   }
 }
