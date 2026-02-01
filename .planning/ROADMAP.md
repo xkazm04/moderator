@@ -79,12 +79,13 @@ Plans:
   3. UI shows clear visual indicator when a user is muted
   4. Moderator chooses intervention level based on confidence (passive observation, verbal warning, active intervention, mute)
   5. Intervention timing is intelligent (moderator decides WHEN to intervene, not just IF)
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
-- [ ] 04-01-PLAN.md — Mute state management in session store (types + methods)
-- [ ] 04-02-PLAN.md — Graduated intervention logic with warning tracking
-- [ ] 04-03-PLAN.md — Wire mute state to stream API, client hooks, and UI
+- [x] 04-01-PLAN.md — Mute state management in session store (types + methods)
+- [x] 04-02-PLAN.md — Graduated intervention logic with warning tracking
+- [x] 04-03-PLAN.md — Wire mute state to stream API, client hooks, and UI
+- [ ] 04-04-PLAN.md — Auto-unmute after cooling period (gap closure for MOD-02)
 
 ### Phase 5: Fact-Checking
 **Goal**: Claims in conversation are silently flagged, verified via web search, and surfaced with source attribution
@@ -142,11 +143,11 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 | 1. Core Infrastructure | 3/3 | COMPLETE | 2026-02-01 |
 | 2. Supervisor & Real-Time | 3/3 | COMPLETE | 2026-02-01 |
 | 3. Conversation Flow | 3/3 | COMPLETE | 2026-02-01 |
-| 4. Intervention System | 0/3 | PLANNED | - |
+| 4. Intervention System | 3/4 | GAP CLOSURE | - |
 | 5. Fact-Checking | 0/2 | Not started | - |
 | 6. Audio Output | 0/2 | Not started | - |
 | 7. Prep Phase & Testing | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01 (Phase 4 planned)*
+*Last updated: 2026-02-01 (Phase 4 gap closure planned)*
