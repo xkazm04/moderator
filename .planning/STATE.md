@@ -5,17 +5,17 @@
 See: .planning/PROJECT.md (updated 2026-02-01)
 
 **Core value:** Keep conversations honest, factual, and focused on solutions rather than empty words — with an AI moderator that has real-time research capabilities and can enforce civility.
-**Current focus:** Phase 5 - Fact-Checking - COMPLETE
+**Current focus:** Phase 6 - Audio Output (pending verification)
 
 ## Current Position
 
-Phase: 5 of 7 (Fact-Checking) - COMPLETE
-Plan: 3 of 3 in current phase
-Status: Phase 5 complete
-Last activity: 2026-02-01 - Completed all Phase 5 plans (3/3)
+Phase: 6 of 7 (Audio Output) - CHECKPOINT
+Plan: 2 of 2 in current phase
+Status: Phase 5 & 7 complete, Phase 6 awaiting audio verification
+Last activity: 2026-02-01 - Redesigned to use Gemini with Google Search grounding
 
-Progress: [██████████] 100% (Phase 5)
-Overall: [████████░░] 71% (5/7 phases)
+Progress: [████████░░] 80% (Phase 6 pending verification)
+Overall: [████████░░] 86% (6/7 phases, Phase 6 checkpoint)
 
 ## Performance Metrics
 
@@ -33,8 +33,8 @@ Overall: [████████░░] 71% (5/7 phases)
 | 03-conversation-flow | 3 | 9 min | 3 min | COMPLETE |
 | 04-intervention-system | 4 | 9 min | 2.3 min | COMPLETE |
 | 05-fact-checking | 3 | 11 min | 3.7 min | COMPLETE |
-| 06-audio-integration | - | - | - | PENDING |
-| 07-prep-phase-testing | - | - | - | PENDING |
+| 06-audio-output | 2 | - | - | CHECKPOINT |
+| 07-prep-phase-testing | 3 | 9 min | 3 min | COMPLETE |
 
 **Recent Trend:**
 - Last 5 plans: 05-01 (3 min), 05-02 (4 min), 05-03 (4 min)
@@ -76,7 +76,7 @@ Recent decisions affecting current work:
 - 60-second cooling period for automatic unmute (MUTE_COOLDOWN_MS)
 - Lazy evaluation for mute expiry (check on message attempt, not background timer)
 - Only extract high/medium confidence claims, skip low
-- @tavily/core direct API instead of @langchain/tavily
+- Gemini 3 Flash with Google Search grounding for fact-checking and topic research (replaces Tavily)
 - 3-second pause threshold for releasing fact-checks
 - 60 seconds or 5 messages expiry for pending fact-checks
 - Fire-and-forget claim processing (don't block SSE)
@@ -89,14 +89,14 @@ None yet.
 ### Blockers/Concerns
 
 - User needs to set ANTHROPIC_API_KEY in .env.local before supervisor can be invoked
-- User needs to set TAVILY_API_KEY in .env.local for fact-checking (system degrades gracefully without it)
+- User needs to set GOOGLE_API_KEY in .env.local for fact-checking and topic research (system degrades gracefully without it)
 
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Phase 5 complete (all 3 plans executed)
+Stopped at: Redesigned fact-checking/research to use Gemini + Google Search
 Resume file: None
-Next step: Phase 6 - Audio Integration
+Next step: Verify Phase 6 audio playback, then all phases complete
 
 ---
 *State initialized: 2026-02-01*
