@@ -1,6 +1,7 @@
 import { ChatAnthropic } from "@langchain/anthropic";
 import { SystemMessage, HumanMessage, BaseMessage } from "@langchain/core/messages";
 import { getUserWarnings, recordWarning } from "./interventionHistory";
+import type { ResearchResult } from "../research/types";
 
 /**
  * Result of evaluating a conversation for potential moderator intervention
@@ -39,18 +40,37 @@ const moderatorModel = new ChatAnthropic({
 });
 
 /**
+ * Format research results into a context string for the moderator.
+ */
+function formatResearchContext(results: ResearchResult[]): string {
+  if (!results || results.length === 0) return "";
+
+  const parts = results.map((r) => {
+    const factsList = r.keyFacts.length > 0
+      ? `Key facts:\n${r.keyFacts.map((f) => `  - ${f}`).join("\n")}`
+      : "";
+    return `Topic: ${r.topic}\nSummary: ${r.summary}${factsList ? `\n${factsList}` : ""}`;
+  });
+
+  return parts.join("\n\n");
+}
+
+/**
  * Generate a moderator introduction for a session.
  * Uses direct LLM invocation to avoid polluting conversation state.
  *
  * @param sessionId - The session identifier
  * @param topics - Array of discussion topics (can be empty)
+ * @param researchResults - Optional research results from prep phase
  * @returns Generated introduction text (2-3 sentences)
  */
 export async function generateModeratorIntroduction(
   sessionId: string,
-  topics: string[]
+  topics: string[],
+  researchResults?: ResearchResult[]
 ): Promise<string> {
   const topicsText = topics.length > 0 ? topics.join(", ") : null;
+  const researchContext = researchResults ? formatResearchContext(researchResults) : "";
 
   const systemPrompt = `You are an AI conversation moderator. Generate a brief introduction (2-3 sentences) for the start of a moderated discussion.
 
@@ -58,8 +78,9 @@ Your introduction should:
 1. Establish your role as a neutral facilitator
 2. Set expectations for respectful dialogue
 3. Reference the discussion topics if provided
+${researchContext ? "4. Briefly acknowledge that you have background research on the topics (don't list all facts, just mention you're informed)" : ""}
 
-Keep the tone professional but welcoming. Do not use emojis.`;
+Keep the tone professional but welcoming. Do not use emojis.${researchContext ? `\n\nBackground research on topics:\n${researchContext}` : ""}`;
 
   const userPrompt = topicsText
     ? `Generate an introduction for a discussion about: ${topicsText}`

@@ -1,5 +1,7 @@
 import type { Session, SessionSlot, SessionPhase } from "./types";
+import type { ResearchResult } from "../research/types";
 import { generateModeratorIntroduction } from "../langgraph/moderatorAgent";
+import { researchTopics } from "../research/topicResearcher";
 
 /** Mute cooldown period in milliseconds (60 seconds) */
 export const MUTE_COOLDOWN_MS = 60000;
@@ -109,20 +111,55 @@ export class SessionStore {
 
     userSlot.confirmed = true;
 
-    // Check for phase transition: confirming -> active when both confirmed
+    // Check for phase transition: confirming -> prep (then active) when both confirmed
     if (
       session.phase === "confirming" &&
       session.slots.left?.confirmed === true &&
       session.slots.right?.confirmed === true
     ) {
-      session.phase = "active";
-      session.startedAt = Date.now();
+      // Transition to prep phase
+      session.phase = "prep";
 
-      // Trigger async introduction generation (does not block return)
-      void this.generateAndStoreIntroduction(sessionId, session.topics || []);
+      // Start research if topics exist
+      if (session.topics && session.topics.length > 0) {
+        session.researchStatus = "running";
+        void this.runTopicResearchAndTransition(sessionId);
+      } else {
+        // No topics - skip research, go directly to active
+        session.researchStatus = "skipped";
+        session.phase = "active";
+        session.startedAt = Date.now();
+        void this.generateAndStoreIntroduction(sessionId, [], undefined);
+      }
     }
 
     return { success: true, phase: session.phase };
+  }
+
+  /**
+   * Run topic research and transition to active phase when complete.
+   * Research runs with a 15-second timeout to prevent blocking.
+   * @private
+   */
+  private async runTopicResearchAndTransition(sessionId: string): Promise<void> {
+    const session = this.sessions.get(sessionId);
+    if (!session || !session.topics) return;
+
+    try {
+      const results = await researchTopics(session.topics, 15000);
+      session.researchResults = results;
+      session.researchStatus = "complete";
+    } catch (error) {
+      console.error(`Research failed for session ${sessionId}:`, error);
+      session.researchStatus = "failed";
+    }
+
+    // Transition to active regardless of research outcome
+    session.phase = "active";
+    session.startedAt = Date.now();
+
+    // Generate introduction with research context
+    void this.generateAndStoreIntroduction(sessionId, session.topics || [], session.researchResults);
   }
 
   /**
@@ -132,10 +169,11 @@ export class SessionStore {
    */
   private async generateAndStoreIntroduction(
     sessionId: string,
-    topics: string[]
+    topics: string[],
+    researchResults?: ResearchResult[]
   ): Promise<void> {
     try {
-      const introduction = await generateModeratorIntroduction(sessionId, topics);
+      const introduction = await generateModeratorIntroduction(sessionId, topics, researchResults);
       const session = this.sessions.get(sessionId);
       if (session) {
         session.introduction = introduction;
