@@ -111,11 +111,11 @@ Plans:
   2. Audio streams as moderator speaks (not delayed until full response complete)
   3. Audio latency is under 500ms from text generation to playback start
   4. Audio playback works reliably across browser sessions
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
+- [ ] 06-01-PLAN.md — Server-side ElevenLabs TTS streaming endpoint
+- [ ] 06-02-PLAN.md — Client-side audio playback hook and moderator wiring
 
 ### Phase 7: Prep Phase & Testing
 **Goal**: Users can submit topics before session, research runs during prep, and test button enables development
@@ -145,9 +145,9 @@ Recommended order: 1 -> 2 -> 3 -> 4 (then 5, 6, 7 as capacity allows)
 | 3. Conversation Flow | 3/3 | COMPLETE | 2026-02-01 |
 | 4. Intervention System | 4/4 | COMPLETE | 2026-02-01 |
 | 5. Fact-Checking | 0/2 | Not started | - |
-| 6. Audio Output | 0/2 | Not started | - |
+| 6. Audio Output | 0/2 | PLANNED | - |
 | 7. Prep Phase & Testing | 0/2 | Not started | - |
 
 ---
 *Roadmap created: 2026-02-01*
-*Last updated: 2026-02-01 (Phase 4 complete)*
+*Last updated: 2026-02-01 (Phase 6 planned)*
