@@ -1,6 +1,9 @@
 import type { Session, SessionSlot, SessionPhase } from "./types";
 import { generateModeratorIntroduction } from "../langgraph/moderatorAgent";
 
+/** Mute cooldown period in milliseconds (60 seconds) */
+export const MUTE_COOLDOWN_MS = 60000;
+
 /**
  * In-memory session storage with slot management.
  * Handles session lifecycle: waiting -> confirming -> active -> ended
@@ -248,6 +251,53 @@ export class SessionStore {
     }
 
     return false;
+  }
+
+  /**
+   * Check if a user's mute has expired and clear it if so.
+   * Used for automatic unmute after cooling period.
+   * @param sessionId - The session ID
+   * @param userId - The user to check
+   * @param cooldownMs - Cooldown period in ms (default: MUTE_COOLDOWN_MS = 60 seconds)
+   * @returns Object with wasExpired (true if mute was cleared) and side (if expired)
+   */
+  checkAndClearExpiredMute(
+    sessionId: string,
+    userId: string,
+    cooldownMs: number = MUTE_COOLDOWN_MS
+  ): { wasExpired: boolean; side?: "left" | "right" } {
+    const session = this.sessions.get(sessionId);
+    if (!session) {
+      return { wasExpired: false };
+    }
+
+    // Find which slot the user is in and check mute status
+    let userSlot: SessionSlot | null = null;
+    let userSide: "left" | "right" | null = null;
+
+    if (session.slots.left?.userId === userId) {
+      userSlot = session.slots.left;
+      userSide = "left";
+    } else if (session.slots.right?.userId === userId) {
+      userSlot = session.slots.right;
+      userSide = "right";
+    }
+
+    if (!userSlot || !userSide) {
+      return { wasExpired: false };
+    }
+
+    // Check if user is muted and mute has expired
+    if (userSlot.muted && userSlot.mutedAt) {
+      const muteExpiry = userSlot.mutedAt + cooldownMs;
+      if (muteExpiry < Date.now()) {
+        // Mute has expired - clear it
+        this.setMuteState(sessionId, userId, false);
+        return { wasExpired: true, side: userSide };
+      }
+    }
+
+    return { wasExpired: false };
   }
 }
 
