@@ -8,20 +8,41 @@ interface ModeratorMessage {
   moderatorType: "introduction" | "guidance" | "intervention";
 }
 
+interface FactCheck {
+  id: string;
+  claim: string;
+  verdict: "supported" | "refuted" | "inconclusive";
+  summary: string;
+  sources: Array<{ title: string; url: string }>;
+  timestamp: number;
+}
+
 interface ModeratorPanelProps {
   isProcessing?: boolean;
   introduction?: string;
   recentMessage?: ModeratorMessage;
+  recentFactCheck?: FactCheck;
+  /** Callback to initialize audio (must be called from user gesture) */
+  onInitAudio?: () => void;
+  /** Whether audio playback is enabled */
+  audioEnabled?: boolean;
 }
 
 export function ModeratorPanel({
   isProcessing = false,
   introduction,
   recentMessage,
+  recentFactCheck,
+  onInitAudio,
+  audioEnabled = false,
 }: ModeratorPanelProps) {
   // Track whether to show the recent message (auto-hide after 10 seconds)
   const [showRecentMessage, setShowRecentMessage] = useState(false);
   const [displayedMessage, setDisplayedMessage] = useState<ModeratorMessage | null>(null);
+
+  // Track whether to show fact-check (auto-hide after 15 seconds)
+  const [showFactCheck, setShowFactCheck] = useState(false);
+  const [displayedFactCheck, setDisplayedFactCheck] = useState<FactCheck | null>(null);
 
   // Handle recent message display and auto-hide
   useEffect(() => {
@@ -38,6 +59,20 @@ export function ModeratorPanel({
     }
   }, [recentMessage]);
 
+  // Handle fact-check display and auto-hide (15 seconds for fact-checks)
+  useEffect(() => {
+    if (recentFactCheck) {
+      setDisplayedFactCheck(recentFactCheck);
+      setShowFactCheck(true);
+
+      const timer = setTimeout(() => {
+        setShowFactCheck(false);
+      }, 15000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [recentFactCheck]);
+
   // Get styling based on moderator message type
   const getMessageStyle = (type: "guidance" | "intervention") => {
     if (type === "intervention") {
@@ -52,6 +87,33 @@ export function ModeratorPanel({
       textClass: "text-blue-400",
       label: "GUIDANCE",
     };
+  };
+
+  // Get styling based on fact-check verdict
+  const getVerdictStyle = (verdict: "supported" | "refuted" | "inconclusive") => {
+    switch (verdict) {
+      case "supported":
+        return {
+          bg: "bg-green-500/10",
+          border: "border-green-500/30",
+          text: "text-green-400",
+          label: "SUPPORTED",
+        };
+      case "refuted":
+        return {
+          bg: "bg-red-500/10",
+          border: "border-red-500/30",
+          text: "text-red-400",
+          label: "REFUTED",
+        };
+      default:
+        return {
+          bg: "bg-slate-500/10",
+          border: "border-slate-500/30",
+          text: "text-slate-400",
+          label: "INCONCLUSIVE",
+        };
+    }
   };
 
   return (
@@ -95,6 +157,42 @@ export function ModeratorPanel({
                 <p className="text-sm text-slate-300 leading-relaxed">
                   {displayedMessage.content}
                 </p>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* Fact-check display */}
+      {showFactCheck && displayedFactCheck && (
+        <div className="mt-6 max-w-xs animate-in fade-in slide-in-from-bottom-2 duration-300">
+          {(() => {
+            const style = getVerdictStyle(displayedFactCheck.verdict);
+            return (
+              <div className={`border rounded-lg px-4 py-3 ${style.bg} ${style.border}`}>
+                <p className={`text-xs uppercase tracking-wider mb-2 ${style.text}`}>
+                  FACT CHECK: {style.label}
+                </p>
+                <p className="text-xs text-slate-500 mb-2 italic">
+                  &quot;{displayedFactCheck.claim}&quot;
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed mb-3">
+                  {displayedFactCheck.summary}
+                </p>
+                <div className="space-y-1">
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">Sources:</p>
+                  {displayedFactCheck.sources.map((source, idx) => (
+                    <a
+                      key={idx}
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-xs text-blue-400 hover:text-blue-300 truncate"
+                    >
+                      {source.title || source.url}
+                    </a>
+                  ))}
+                </div>
               </div>
             );
           })()}
